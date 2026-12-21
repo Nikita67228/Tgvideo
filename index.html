@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Лента</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <main id="feed" class="feed" aria-label="Лента видео"></main>
+
+  <div class="nav" aria-label="Навигация">
+    <button id="prev" class="nav-btn" type="button" aria-label="Предыдущее видео">▲</button>
+    <span id="counter" class="counter">0 / 0</span>
+    <button id="next" class="nav-btn" type="button" aria-label="Следующее видео">▼</button>
+  </div>
+
+  <button id="add" class="add-btn" type="button" aria-label="Добавить пост">+</button>
+
+  <dialog id="add-dialog" class="dialog">
+    <form method="dialog" id="add-form">
+      <h2>Добавить пост</h2>
+      <p>Вставьте ссылку на пост с видео из открытого канала, например <code>https://t.me/channel/123</code></p>
+      <input id="add-input" type="text" inputmode="url" placeholder="https://t.me/…" autocomplete="off">
+      <p id="add-error" class="error" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="add-cancel" class="btn btn-secondary">Отмена</button>
+        <button type="submit" class="btn">Добавить</button>
+      </div>
+      <button type="button" id="reset-custom" class="link-btn">Удалить мои добавленные посты</button>
+    </form>
+  </dialog>
+
+  <template id="empty-tpl">
+    <section class="slide empty">
+      <div class="empty-box">
+        <h2>Лента пустая</h2>
+        <p>Нажмите «+» и вставьте ссылку на пост с видео из открытого Telegram-канала. Или добавьте посты в файл <code>posts.js</code>.</p>
+      </div>
+    </section>
+  </template>
+
+  <script src="posts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

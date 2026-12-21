@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const tg = window.Telegram && window.Telegram.WebApp;
+  let tg = null; // появится, когда загрузится скрипт Telegram
   const STORAGE_KEY = "tgvideo.customPosts";
   const POST_RE = /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z0-9_]{4,32})\/(\d+)/i;
   const LOAD_RADIUS = 1; // сколько соседних слайдов держать загруженными
@@ -9,14 +9,27 @@
   const feed = document.getElementById("feed");
   const counter = document.getElementById("counter");
 
+  let isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+
   // --- Telegram Mini App ---
-  if (tg && tg.initData !== undefined) {
+  // Скрипт Telegram грузится асинхронно: если telegram.org медленный или недоступен,
+  // лента всё равно показывается сразу, а функции Telegram подключаются позже.
+  function setupTelegram() {
+    const webApp = window.Telegram && window.Telegram.WebApp;
+    if (!webApp || tg) return;
+    tg = webApp;
     tg.ready();
     tg.expand();
     // Чтобы свайп вниз листал ленту, а не закрывал приложение
     if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+    if (tg.initData) {
+      const dark = tg.colorScheme === "dark";
+      if (dark !== isDark) {
+        isDark = dark;
+        reloadVisible();
+      }
+    }
   }
-  const isDark = tg ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 
   function haptic() {
     if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
@@ -105,6 +118,11 @@
     if (wrap && wrap.querySelector("iframe")) {
       wrap.innerHTML = '<div class="placeholder">Загрузка…</div>';
     }
+  }
+
+  function reloadVisible() {
+    slides.forEach(unloadSlide);
+    updateLoaded();
   }
 
   function updateLoaded() {
@@ -213,4 +231,9 @@
   });
 
   render();
+
+  // Скрипт Telegram мог загрузиться раньше или позже нас
+  setupTelegram();
+  const tgScript = document.getElementById("tg-sdk");
+  if (tgScript) tgScript.addEventListener("load", setupTelegram);
 })();

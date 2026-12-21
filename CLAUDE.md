@@ -20,6 +20,11 @@
 - Видео проигрываем по ссылке с серверов Telegram. Не скачиваем и не перезаливаем
   чужие видео на свои серверы. Канал всегда подписан, есть кнопка «Подписаться».
 - Если прямой ссылки нет или она сломалась, показываем встроенный пост Telegram.
+- В `feed.json` у поста массив `media` из `{type: "photo"|"video", src, poster}`.
+  В ленте один общий `<video>`, который переезжает на видео, открытое на экране.
+- Бот: `scripts/bot-inbox.mjs` (read/reply) из `.github/workflows/bot.yml`, раз в
+  10 минут через getUpdates. Секреты `BOT_TOKEN`, `ALLOWED_USER_IDS`. Тестируй,
+  подменяя `fetch` через `node --import`, на копии `posts.js`.
 - Сеть окружения `tgvideo` пускает на t.me, telegram.org и nikita67228.github.io,
   но не на cdn*.telesco.pe (сами видео). В Playwright подменяй видео через
   `page.route`; у Chromium нет H.264, mp4 из Telegram он не проиграет.

@@ -1,11 +1,10 @@
 :root {
-  --bg: var(--tg-theme-bg-color, #0f0f10);
-  --text: var(--tg-theme-text-color, #f2f2f2);
-  --hint: var(--tg-theme-hint-color, #8a8a8e);
   --accent: var(--tg-theme-button-color, #2ea6ff);
   --accent-text: var(--tg-theme-button-text-color, #ffffff);
-  --card: var(--tg-theme-secondary-bg-color, #1c1c1e);
   --vh: var(--tg-viewport-stable-height, 100dvh);
+  /* Отступы от вырезов экрана и кнопок Telegram в полноэкранном режиме */
+  --safe-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --safe-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
 }
 
 * { box-sizing: border-box; }
@@ -13,8 +12,8 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: var(--bg);
-  color: var(--text);
+  background: #000;
+  color: #fff;
   font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
@@ -32,61 +31,146 @@ html, body {
 .slide {
   position: relative;
   height: var(--vh);
+  overflow: hidden;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  /* Поля по бокам и снизу: здесь можно листать свайпом, вне видео */
-  padding: 12px 56px 84px 12px;
+  background: #000;
 }
 
-.frame-wrap {
-  width: min(100%, 480px);
-  max-height: 100%;
-  overflow-y: auto;
-  border-radius: 14px;
-  background: var(--card);
+/* Размытая обложка за видео, чтобы горизонтальные ролики не висели на чёрном */
+.bg {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) brightness(0.45);
 }
 
-.frame-wrap iframe {
-  display: block;
+.video {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 420px;
-  border: 0;
+  height: 100%;
+  object-fit: contain;
+  cursor: pointer;
 }
 
-.placeholder {
+.play-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.45);
   display: grid;
   place-items: center;
-  height: 420px;
-  color: var(--hint);
+  font-size: 30px;
+  padding-left: 6px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.slide.paused .play-icon { opacity: 1; }
+
+.sound-hint {
+  position: absolute;
+  top: calc(var(--safe-top) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: rgb(0 0 0 / 0.55);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+body.sound-on .sound-hint { display: none; }
+
+/* Текст поста поверх видео, как новость */
+.info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 60px 16px calc(var(--safe-bottom) + 18px);
+  background: linear-gradient(to top, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.5) 60%, transparent);
 }
 
-.meta {
-  position: absolute;
-  left: 12px;
-  right: 56px;
-  bottom: 16px;
+.info-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
 .channel {
   flex: 1;
   min-width: 0;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.text {
+  margin: 0;
+  white-space: pre-line;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.text.expanded {
+  display: block;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgb(255 255 255 / 0.2);
+}
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: #fff;
+}
+
+/* Запасной вид: обычный встроенный пост Telegram */
+.frame-wrap {
+  position: absolute;
+  top: calc(var(--safe-top) + 64px);
+  bottom: calc(var(--safe-bottom) + 90px);
+  left: 12px;
+  right: 12px;
+  margin: 0 auto;
+  max-width: 480px;
+  overflow-y: auto;
+  border-radius: 14px;
+}
+.frame-wrap iframe {
+  display: block;
+  width: 100%;
+  height: 420px;
+  border: 0;
+  border-radius: 14px;
+  background: #1c1c1e;
+}
+.slide.embed .info { background: none; padding-top: 0; }
+
 .btn {
   border: 0;
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 9px 14px;
   background: var(--accent);
   color: var(--accent-text);
   font: inherit;
@@ -94,71 +178,60 @@ html, body {
   cursor: pointer;
 }
 .btn-secondary {
-  background: var(--card);
-  color: var(--text);
+  background: #2c2c2e;
+  color: #fff;
 }
 
-.nav {
+.top-bar {
   position: fixed;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: calc(var(--safe-top) + 10px);
+  right: 10px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
   gap: 8px;
+  z-index: 5;
 }
 
-.nav-btn, .add-btn {
+.icon-btn {
   width: 40px;
   height: 40px;
   border: 0;
   border-radius: 50%;
-  background: var(--card);
-  color: var(--text);
-  font-size: 16px;
+  background: rgb(0 0 0 / 0.45);
+  color: #fff;
+  font-size: 18px;
   cursor: pointer;
 }
 
-.counter {
-  font-size: 12px;
-  color: var(--hint);
+.empty {
+  display: grid;
+  place-items: center;
 }
-
-.add-btn {
-  position: fixed;
-  right: 8px;
-  top: 12px;
-  font-size: 22px;
-  background: var(--accent);
-  color: var(--accent-text);
-}
-
 .empty-box {
   max-width: 360px;
+  padding: 0 20px;
   text-align: center;
-  color: var(--hint);
+  color: #8a8a8e;
 }
-.empty-box h2 { color: var(--text); }
+.empty-box h2 { color: #fff; }
 
 .dialog {
   width: min(92vw, 420px);
   border: 0;
   border-radius: 16px;
   padding: 20px;
-  background: var(--card);
-  color: var(--text);
+  background: #1c1c1e;
+  color: #fff;
 }
 .dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 .dialog h2 { margin: 0 0 8px; font-size: 18px; }
-.dialog p { margin: 0 0 12px; color: var(--hint); }
+.dialog p { margin: 0 0 12px; color: #8a8a8e; }
 .dialog input {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--hint);
+  border: 1px solid #48484a;
   border-radius: 10px;
-  background: var(--bg);
-  color: var(--text);
+  background: #000;
+  color: #fff;
   font: inherit;
 }
 .dialog-actions {
@@ -173,7 +246,7 @@ html, body {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--hint);
+  color: #8a8a8e;
   font: inherit;
   font-size: 13px;
   text-decoration: underline;

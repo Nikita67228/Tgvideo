@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#000000">
   <title>Лента</title>
   <link rel="stylesheet" href="style.css">
   <!-- async: страница не ждёт telegram.org, если он медленный или недоступен -->
@@ -11,13 +12,10 @@
 <body>
   <main id="feed" class="feed" aria-label="Лента видео"></main>
 
-  <div class="nav" aria-label="Навигация">
-    <button id="prev" class="nav-btn" type="button" aria-label="Предыдущее видео">▲</button>
-    <span id="counter" class="counter">0 / 0</span>
-    <button id="next" class="nav-btn" type="button" aria-label="Следующее видео">▼</button>
+  <div class="top-bar">
+    <button id="sound" class="icon-btn" type="button" aria-label="Включить звук">🔇</button>
+    <button id="add" class="icon-btn" type="button" aria-label="Добавить пост">+</button>
   </div>
-
-  <button id="add" class="add-btn" type="button" aria-label="Добавить пост">+</button>
 
   <dialog id="add-dialog" class="dialog">
     <form method="dialog" id="add-form">

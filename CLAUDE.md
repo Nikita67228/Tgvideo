@@ -22,6 +22,9 @@
 - Если прямой ссылки нет или она сломалась, показываем встроенный пост Telegram.
 - В `feed.json` у поста массив `media` из `{type: "photo"|"video", src, poster}`.
   В ленте один общий `<video>`, который переезжает на видео, открытое на экране.
+- Вертикальное листание своё (touch-события, сдвиг `.pages` через transform), не
+  scroll-snap: в Telegram scroll-snap вставал неровно. Высота новости — `--page-h`
+  из `feed.clientHeight`. Свайпы проверяй через CDP `Input.dispatchTouchEvent`.
 - Бот: `scripts/bot-inbox.mjs` (read/reply) из `.github/workflows/bot.yml`, раз в
   10 минут через getUpdates. Секреты `BOT_TOKEN`, `ALLOWED_USER_IDS`. Тестируй,
   подменяя `fetch` через `node --import`, на копии `posts.js`.

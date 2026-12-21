@@ -21,6 +21,9 @@
     const webApp = window.Telegram && window.Telegram.WebApp;
     if (!webApp || tg) return;
     tg = webApp;
+    if (typeof tg.onEvent === "function") {
+      ["viewportChanged", "fullscreenChanged", "safeAreaChanged", "contentSafeAreaChanged"].forEach((ev) => tg.onEvent(ev, measure));
+    }
     tg.ready();
     tg.expand();
     if (!tg.initData) return; // открыто в обычном браузере, а не в Telegram
@@ -129,7 +132,6 @@
     const replacement = createSlide(items[index], index);
     slides[index].replaceWith(replacement);
     slides[index] = replacement;
-    observer.observe(replacement);
     updateSlides();
   });
   player.addEventListener("click", () => {
@@ -393,43 +395,120 @@
     preloadNext();
   }
 
-  // Какой слайд сейчас на экране: как только новость перелистнули, запускаем её видео
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-          const i = Number(entry.target.dataset.index);
-          if (i !== current) {
-            current = i;
-            haptic();
-            updateSlides();
-          }
-        }
-      });
-    },
-    { root: feed, threshold: [0.6] }
-  );
+  // --- Листание ---
+  // Листаем сами, а не силами браузера: один свайп — ровно одна новость,
+  // и она всегда встаёт ровно по экрану. Альбомы листаются вбок как обычно.
+  const pages = el("div", "pages");
+  feed.append(pages);
+  let pageHeight = 0;
+
+  function setOffset(dy, animate) {
+    pages.style.transition = animate ? "transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1)" : "none";
+    pages.style.transform = "translate3d(0," + (-current * pageHeight + dy) + "px,0)";
+  }
+
+  function measure() {
+    const h = feed.clientHeight;
+    if (!h || h === pageHeight) return;
+    pageHeight = h;
+    document.documentElement.style.setProperty("--page-h", h + "px");
+    setOffset(0, false);
+  }
+
+  function goTo(index, animate = true) {
+    const target = Math.max(0, Math.min(slides.length - 1, index));
+    const changed = target !== current;
+    current = target;
+    setOffset(0, animate);
+    if (changed) {
+      haptic();
+      updateSlides();
+    }
+  }
+
+  function go(delta) {
+    goTo(current + delta);
+  }
+
+  // Свайп пальцем
+  const touch = { x: 0, y: 0, dy: 0, lock: null, samples: [] };
+  feed.addEventListener("touchstart", (e) => {
+    if (e.touches.length > 1 || e.target.closest(".info.expanded")) {
+      touch.lock = "skip"; // в раскрытой подписи палец прокручивает текст
+      return;
+    }
+    const t = e.touches[0];
+    Object.assign(touch, { x: t.clientX, y: t.clientY, dy: 0, lock: null, samples: [{ t: performance.now(), y: t.clientY }] });
+  }, { passive: true });
+
+  feed.addEventListener("touchmove", (e) => {
+    if (touch.lock === "skip" || touch.lock === "x") return;
+    const t = e.touches[0];
+    const dx = t.clientX - touch.x;
+    const dy = t.clientY - touch.y;
+    if (!touch.lock) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      // Палец пошёл вбок: это листание альбома, его делает браузер
+      touch.lock = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (touch.lock === "x") return;
+    }
+    e.preventDefault();
+    // Запоминаем последние движения, чтобы понять скорость взмаха
+    const now = performance.now();
+    touch.samples.push({ t: now, y: t.clientY });
+    while (touch.samples.length > 2 && now - touch.samples[0].t > 120) touch.samples.shift();
+    const atEdge = (current === 0 && dy > 0) || (current === slides.length - 1 && dy < 0);
+    touch.dy = atEdge ? dy * 0.3 : dy; // на первой и последней новости тянется с сопротивлением
+    setOffset(touch.dy, false);
+  }, { passive: false });
+
+  function endTouch() {
+    if (touch.lock !== "y") {
+      touch.lock = null;
+      return;
+    }
+    // Скорость взмаха по последним ~120 мс, px в мс
+    const first = touch.samples[0];
+    const last = touch.samples[touch.samples.length - 1];
+    const speed = (last.y - first.y) / Math.max(16, last.t - first.t);
+    let target = current;
+    const flick = Math.abs(touch.dy) > 30 && Math.abs(speed) > 0.3;
+    if (touch.dy < -pageHeight * 0.15 || (flick && speed < 0)) target = current + 1;
+    else if (touch.dy > pageHeight * 0.15 || (flick && speed > 0)) target = current - 1;
+    touch.lock = null;
+    goTo(target);
+  }
+  feed.addEventListener("touchend", endTouch);
+  feed.addEventListener("touchcancel", endTouch);
+
+  // Колёсико мыши и тачпад на компьютере
+  let wheelLock = 0;
+  feed.addEventListener("wheel", (e) => {
+    if (e.target.closest(".info.expanded")) return;
+    e.preventDefault();
+    if (Math.abs(e.deltaY) < 20 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const now = performance.now();
+    if (now < wheelLock) return;
+    wheelLock = now + 650;
+    go(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+
+  window.addEventListener("resize", measure);
 
   function render() {
-    observer.disconnect();
-    feed.replaceChildren();
+    pages.replaceChildren();
     items = allItems();
     slides = items.map(createSlide);
     player.dataset.post = "";
     if (!slides.length) {
-      feed.append(document.getElementById("empty-tpl").content.cloneNode(true));
+      pages.append(document.getElementById("empty-tpl").content.cloneNode(true));
     } else {
-      feed.append(...slides);
-      slides.forEach((s) => observer.observe(s));
+      pages.append(...slides);
     }
     current = 0;
-    feed.scrollTop = 0;
+    measure();
+    setOffset(0, false);
     updateSlides();
-  }
-
-  function go(delta) {
-    const target = slides[current + delta];
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   document.addEventListener("keydown", (e) => {

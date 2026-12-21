@@ -1,6 +1,5 @@
 :root {
   --accent: #fe2c55;
-  --vh: var(--tg-viewport-stable-height, 100dvh);
   /* Вырез экрана сверху и снизу */
   --inset-top: var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px));
   --inset-bottom: var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
@@ -31,21 +30,23 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Окно ленты; листает app.js, сдвигая .pages */
 .feed {
-  height: var(--vh);
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: pan-x; /* вбок листает браузер (альбомы), вверх-вниз — мы */
+  overscroll-behavior: none;
 }
-.feed::-webkit-scrollbar { display: none; }
+
+.pages {
+  will-change: transform;
+}
 
 .slide {
   position: relative;
-  height: var(--vh);
+  height: var(--page-h, 100vh);
   overflow: hidden;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   background: #000;
 }
 
@@ -307,6 +308,8 @@ body.sound-on .sound-hint { display: none; }
 }
 .info.expanded .text {
   display: block;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   max-height: 55vh;
   overflow-y: auto;
   text-shadow: none;

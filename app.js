@@ -14,6 +14,18 @@
   // ни разу не коснулся экрана. После первого касания звук остаётся включённым.
   let muted = true;
 
+  // Иконки рисунками, а не эмодзи: одинаково выглядят на iPhone и Android
+  const ICONS = {
+    soundOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l8 7-8 7v-4.2c-5 0-8.2 1.4-10 5.2.6-5.6 3.6-10.2 10-11V5z" fill="currentColor"/></svg>',
+    comment: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.4-9 7.7 0 2.4 1.3 4.6 3.4 6l-.7 3.3 3.8-2c.8.2 1.6.3 2.5.3 5 0 9-3.4 9-7.6S17 3.5 12 3.5z" fill="currentColor"/></svg>',
+    bookmark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    bookmarkOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="#ffc531" stroke="#ffc531" stroke-width="2" stroke-linejoin="round"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  };
+
   // --- Telegram Mini App ---
   // Скрипт Telegram грузится асинхронно: если telegram.org медленный или недоступен,
   // лента всё равно показывается сразу, а функции Telegram подключаются позже.
@@ -27,6 +39,7 @@
     tg.ready();
     tg.expand();
     if (!tg.initData) return; // открыто в обычном браузере, а не в Telegram
+    syncSavedFromCloud();
     // Чтобы свайп вниз листал ленту, а не закрывал приложение
     if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
     try {
@@ -208,6 +221,156 @@
     }
   }
 
+  // --- Сохранённые ---
+  // Хранятся на телефоне, а в Telegram 6.9+ ещё и в облаке Telegram,
+  // поэтому видны на всех устройствах человека.
+  const SAVED_KEY = "tgvideo.saved";
+  let saved = (() => {
+    try {
+      const list = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+      return Array.isArray(list) ? list.filter((x) => typeof x === "string") : [];
+    } catch (e) {
+      return [];
+    }
+  })();
+
+  function cloud() {
+    return tg && tg.initData && tg.CloudStorage && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
+  }
+
+  function persistSaved() {
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(saved)); } catch (e) { /* нет места */ }
+    const store = cloud();
+    if (store) {
+      try { store.setItem("saved", JSON.stringify(saved.slice(0, 150))); } catch (e) { /* не вышло */ }
+    }
+    updateSavedUI();
+  }
+
+  function syncSavedFromCloud() {
+    const store = cloud();
+    if (!store) return;
+    store.getItem("saved", (err, value) => {
+      if (err || !value) return;
+      try {
+        const merged = [...new Set(saved.concat(JSON.parse(value)))];
+        if (merged.length !== saved.length) {
+          saved = merged;
+          persistSaved();
+        }
+      } catch (e) { /* испорченное значение */ }
+    });
+  }
+
+  function updateSaveButton(btn) {
+    const on = saved.includes(btn.dataset.post);
+    btn.classList.toggle("on", on);
+    btn.innerHTML = on ? ICONS.bookmarkOn : ICONS.bookmark;
+    btn.setAttribute("aria-label", on ? "Убрать из сохранённых" : "Сохранить");
+  }
+
+  function updateSavedUI() {
+    document.querySelectorAll(".save-btn").forEach(updateSaveButton);
+    savedPill.hidden = !saved.length;
+    savedPill.textContent = "Сохранённые · " + saved.length;
+    if (!sheet.hidden) renderSavedList();
+  }
+
+  function toggleSaved(item) {
+    if (saved.includes(item.post)) {
+      saved = saved.filter((p) => p !== item.post);
+      persistSaved();
+      toast("Убрано из сохранённых");
+      return;
+    }
+    saved.unshift(item.post);
+    persistSaved();
+    toast("Сохранено. Чтобы сохранить и в Telegram, выберите «Избранное»");
+    openLink("https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + item.post));
+  }
+
+  let toastTimer = 0;
+  const toastEl = document.createElement("div");
+  toastEl.className = "toast";
+  toastEl.hidden = true;
+  document.body.append(toastEl);
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2600);
+  }
+
+  // Кнопка «Сохранённые» сверху по центру и список
+  const savedPill = document.createElement("button");
+  savedPill.type = "button";
+  savedPill.className = "saved-pill";
+  savedPill.hidden = true;
+  document.body.append(savedPill);
+
+  const sheet = document.createElement("div");
+  sheet.className = "sheet";
+  sheet.hidden = true;
+  sheet.innerHTML = '<div class="sheet-head"><h2>Сохранённые</h2><button type="button" class="sheet-close" aria-label="Закрыть"></button></div><div class="sheet-list"></div>';
+  document.body.append(sheet);
+  sheet.querySelector(".sheet-close").innerHTML = ICONS.close;
+
+  function openSheet() {
+    renderSavedList();
+    sheet.hidden = false;
+    player.pause();
+  }
+  function closeSheet() {
+    sheet.hidden = true;
+    if (player.parentNode) play();
+  }
+  savedPill.addEventListener("click", openSheet);
+  sheet.querySelector(".sheet-close").addEventListener("click", closeSheet);
+
+  function renderSavedList() {
+    const list = sheet.querySelector(".sheet-list");
+    list.replaceChildren();
+    if (!saved.length) {
+      list.append(el("p", "sheet-empty", "Здесь появятся посты, которые вы сохраните кнопкой с закладкой."));
+      return;
+    }
+    saved.forEach((post) => {
+      const index = items.findIndex((it) => it.post === post);
+      const item = items[index];
+      const row = el("div", "saved-row");
+      const open = el("button", "saved-open");
+      open.type = "button";
+      const thumb = el("span", "saved-thumb");
+      const pic = item && item.media && (item.media[0].type === "photo" ? item.media[0].src : item.media[0].poster);
+      if (pic) thumb.style.backgroundImage = "url(" + JSON.stringify(pic) + ")";
+      const texts = el("span", "saved-texts");
+      texts.append(
+        el("span", "saved-title", item ? item.title || "@" + item.channel : "@" + post.split("/")[0]),
+        el("span", "saved-text", item && item.text ? item.text : index === -1 ? "Пост убрали из ленты, откроется в Telegram" : "")
+      );
+      open.append(thumb, texts);
+      open.addEventListener("click", () => {
+        if (index === -1) {
+          openLink("https://t.me/" + post);
+          return;
+        }
+        sheet.hidden = true;
+        goTo(index, false);
+        if (player.parentNode) play();
+      });
+      const remove = el("button", "saved-remove");
+      remove.type = "button";
+      remove.setAttribute("aria-label", "Убрать из сохранённых");
+      remove.innerHTML = ICONS.close;
+      remove.addEventListener("click", () => {
+        saved = saved.filter((p) => p !== post);
+        persistSaved();
+      });
+      row.append(open, remove);
+      list.append(row);
+    });
+  }
+
   // --- Слайды ---
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -216,20 +379,13 @@
     return node;
   }
 
-  // Иконки рисунками, а не эмодзи: одинаково выглядят на iPhone и Android
-  const ICONS = {
-    soundOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    soundOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l8 7-8 7v-4.2c-5 0-8.2 1.4-10 5.2.6-5.6 3.6-10.2 10-11V5z" fill="currentColor"/></svg>',
-    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
-  };
 
   function updateSoundButton(btn) {
     btn.innerHTML = muted ? ICONS.soundOff : ICONS.soundOn;
     btn.setAttribute("aria-label", muted ? "Включить звук" : "Выключить звук");
   }
 
-  // Столбик кнопок справа, как в TikTok: канал, звук, поделиться
+  // Столбик кнопок справа, как в TikTok: канал, комментарии, сохранить, поделиться, звук
   function createActions(item) {
     const actions = el("div", "actions");
 
@@ -250,6 +406,32 @@
     channel.addEventListener("click", () => openLink("https://t.me/" + item.channel));
     actions.append(channel);
 
+    // Комментарии к посту открываются в самом Telegram
+    const comments = el("button", "action icon-action");
+    comments.type = "button";
+    comments.setAttribute("aria-label", "Комментарии");
+    comments.innerHTML = ICONS.comment;
+    comments.addEventListener("click", () => openLink("https://t.me/" + item.post + "?comment=1"));
+    actions.append(comments);
+
+    // Сохранить: в «Мои сохранённые» приложения и через окно Telegram в «Избранное»
+    const save = el("button", "action icon-action save-btn");
+    save.type = "button";
+    save.dataset.post = item.post;
+    updateSaveButton(save);
+    save.addEventListener("click", () => toggleSaved(item));
+    actions.append(save);
+
+    const share = el("button", "action icon-action");
+    share.type = "button";
+    share.setAttribute("aria-label", "Поделиться или переслать");
+    share.innerHTML = ICONS.share;
+    share.addEventListener("click", () => {
+      const url = "https://t.me/" + item.post;
+      openLink("https://t.me/share/url?url=" + encodeURIComponent(url));
+    });
+    actions.append(share);
+
     if (!item.embedOnly) {
       const sound = el("button", "action icon-action sound-btn");
       sound.type = "button";
@@ -260,16 +442,6 @@
       });
       actions.append(sound);
     }
-
-    const share = el("button", "action icon-action");
-    share.type = "button";
-    share.setAttribute("aria-label", "Поделиться");
-    share.innerHTML = ICONS.share;
-    share.addEventListener("click", () => {
-      const url = "https://t.me/" + item.post;
-      openLink("https://t.me/share/url?url=" + encodeURIComponent(url));
-    });
-    actions.append(share);
     return actions;
   }
 
@@ -335,6 +507,7 @@
     slide.append(bg, track);
 
     if (item.media.length > 1) {
+      slide.classList.add("album");
       const dots = el("div", "dots");
       item.media.forEach((_, i) => dots.append(el("span", i === 0 ? "dot active" : "dot")));
       slide.append(dots);
@@ -558,6 +731,7 @@
   // --- Старт ---
   loadFeed().then(() => {
     render();
+    updateSavedUI();
     setupTelegram();
   });
   const tgScript = document.getElementById("tg-sdk");

@@ -3,15 +3,18 @@
 
   const STORAGE_KEY = "tgvideo.customPosts";
   const POST_RE = /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z0-9_]{4,32})\/(\d+)/i;
-  const LOAD_RADIUS = 1; // сколько соседних слайдов держать загруженными
+  const LOAD_RADIUS = 1; // сколько соседних встроенных постов держать загруженными
 
   const feed = document.getElementById("feed");
   const soundBtn = document.getElementById("sound");
 
   let tg = null; // появится, когда загрузится скрипт Telegram
   let slides = [];
+  let items = [];
   let current = 0;
-  let muted = true; // браузеры разрешают автозапуск только без звука, пока человек не нажал на экран
+  // Телефоны разрешают видео играть само только без звука, пока человек
+  // ни разу не коснулся экрана. После первого касания звук остаётся включённым.
+  let muted = true;
 
   // --- Telegram Mini App ---
   // Скрипт Telegram грузится асинхронно: если telegram.org медленный или недоступен,
@@ -66,7 +69,7 @@
   }
 
   // feed.json собирает скрипт scripts/build-feed.mjs: в нём прямые ссылки на видео
-  let feedItems = null;
+  let feedItems = [];
   async function loadFeed() {
     try {
       const res = await fetch("feed.json", { cache: "no-cache" });
@@ -87,6 +90,110 @@
     return order
       .filter((p) => !seen.has(p) && seen.add(p))
       .map((p) => byPost.get(p) || { post: p, channel: p.split("/")[0], title: "@" + p.split("/")[0], embedOnly: true });
+  }
+
+  // --- Общий плеер ---
+  // Один <video> на всю ленту: он переезжает в ту новость, что сейчас на экране.
+  // Телефон один раз разрешает ему звук, и дальше каждое видео при
+  // перелистывании сразу играет со звуком, без нажатий.
+  const player = document.createElement("video");
+  player.className = "video";
+  player.loop = true;
+  player.muted = true;
+  player.defaultMuted = true;
+  player.setAttribute("muted", ""); // iPhone запускает видео сам только с этим атрибутом
+  player.playsInline = true;
+  player.setAttribute("playsinline", "");
+  player.setAttribute("webkit-playsinline", "");
+  player.preload = "auto";
+
+  function currentSlide() {
+    return slides[current] || null;
+  }
+
+  player.addEventListener("timeupdate", () => {
+    const slide = currentSlide();
+    const bar = slide && slide.querySelector(".progress-bar");
+    if (bar && player.duration) bar.style.width = (player.currentTime / player.duration) * 100 + "%";
+  });
+  player.addEventListener("playing", () => {
+    const slide = currentSlide();
+    if (slide) slide.classList.remove("paused", "loading");
+  });
+  player.addEventListener("pause", () => {
+    const slide = currentSlide();
+    if (slide && player.parentNode && slide.contains(player)) slide.classList.add("paused");
+  });
+  player.addEventListener("waiting", () => {
+    const slide = currentSlide();
+    if (slide) slide.classList.add("loading");
+  });
+  // Ссылка на видео перестала работать: показываем обычный встроенный пост
+  player.addEventListener("error", () => {
+    if (!player.getAttribute("src")) return;
+    const index = current;
+    const item = items[index];
+    if (!item || item.embedOnly) return;
+    player.removeAttribute("src");
+    player.dataset.post = "";
+    items[index] = Object.assign({}, item, { embedOnly: true });
+    const replacement = createSlide(items[index], index);
+    slides[index].replaceWith(replacement);
+    slides[index] = replacement;
+    observer.observe(replacement);
+    updateSlides();
+  });
+  player.addEventListener("click", () => {
+    if (player.paused) play();
+    else player.pause();
+  });
+
+  function play() {
+    player.muted = muted;
+    const p = player.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        // Со звуком не дали запустить: запускаем без звука, чтобы видео всё равно шло
+        if (!player.muted) {
+          player.muted = true;
+          player.play().catch(() => {});
+        }
+      });
+    }
+  }
+
+  function setMuted(value) {
+    muted = value;
+    player.muted = muted;
+    document.body.classList.toggle("sound-on", !muted);
+    soundBtn.textContent = muted ? "🔇" : "🔊";
+    soundBtn.setAttribute("aria-label", muted ? "Включить звук" : "Выключить звук");
+  }
+
+  // Видео на экране: переносим плеер в эту новость и сразу запускаем
+  function showVideo(slide, item) {
+    const holder = slide.querySelector(".video-holder");
+    if (player.parentNode !== holder) holder.append(player);
+    if (player.dataset.post !== item.post) {
+      player.dataset.post = item.post;
+      player.poster = item.poster || "";
+      player.src = item.video;
+      slide.classList.add("loading");
+    }
+    play();
+  }
+
+  // Заранее подгружаем обложку и начало следующего видео, чтобы старт был мгновенным
+  const preloader = document.createElement("video");
+  preloader.muted = true;
+  preloader.preload = "auto";
+  function preloadNext() {
+    const next = items[current + 1];
+    if (next && !next.embedOnly && preloader.dataset.post !== next.post) {
+      preloader.dataset.post = next.post;
+      preloader.src = next.video;
+      if (next.poster) new Image().src = next.poster;
+    }
   }
 
   // --- Слайды ---
@@ -126,82 +233,25 @@
     }
 
     const bg = el("div", "bg");
-    if (item.poster) bg.style.backgroundImage = "url(" + JSON.stringify(item.poster) + ")";
-
-    const video = el("video", "video");
-    video.loop = true;
-    video.muted = muted;
-    video.playsInline = true;
-    video.setAttribute("playsinline", "");
-    video.setAttribute("webkit-playsinline", "");
-    video.preload = "none";
-    if (item.poster) video.poster = item.poster;
-    video.dataset.src = item.video;
+    const holder = el("div", "video-holder");
+    if (item.poster) {
+      const url = "url(" + JSON.stringify(item.poster) + ")";
+      bg.style.backgroundImage = url;
+      holder.style.backgroundImage = url; // обложка, пока плеер не приехал
+    }
+    holder.addEventListener("click", (e) => {
+      if (e.target === holder && index === current) play();
+    });
 
     const progress = el("div", "progress");
-    const bar = el("div", "progress-bar");
-    progress.append(bar);
+    progress.append(el("div", "progress-bar"));
 
-    video.addEventListener("timeupdate", () => {
-      if (video.duration) bar.style.width = (video.currentTime / video.duration) * 100 + "%";
-    });
-    video.addEventListener("play", () => slide.classList.remove("paused"));
-    video.addEventListener("pause", () => slide.classList.add("paused"));
-    // Ссылка на видео перестала работать: показываем обычный встроенный пост
-    video.addEventListener("error", () => {
-      if (!video.getAttribute("src")) return;
-      slide.replaceWith(createSlide(Object.assign({}, item, { embedOnly: true }), index));
-      slides[index] = feed.querySelector('[data-index="' + index + '"]');
-      observer.observe(slides[index]);
-      updateLoaded();
-    });
-    video.addEventListener("click", () => {
-      if (muted) {
-        setMuted(false);
-        if (video.paused) play(video);
-      } else if (video.paused) {
-        play(video);
-      } else {
-        video.pause();
-      }
-    });
-
-    slide.append(bg, video, el("div", "play-icon", "▶"), createInfo(item), progress);
-    if (index === 0) slide.append(el("div", "sound-hint", "Нажмите на видео, чтобы включить звук"));
+    slide.append(bg, holder, el("div", "play-icon", "▶"), el("div", "spinner"), createInfo(item), progress);
+    if (index === 0) slide.append(el("div", "sound-hint", "Коснитесь экрана, чтобы включить звук"));
     return slide;
   }
 
-  function play(video) {
-    video.muted = muted;
-    const p = video.play();
-    if (p && p.catch) {
-      p.catch(() => {
-        // Со звуком не дали запустить: запускаем без звука
-        if (!video.muted) {
-          setMuted(true);
-          video.play().catch(() => {});
-        }
-      });
-    }
-  }
-
-  function setMuted(value) {
-    muted = value;
-    document.body.classList.toggle("sound-on", !muted);
-    soundBtn.textContent = muted ? "🔇" : "🔊";
-    soundBtn.setAttribute("aria-label", muted ? "Включить звук" : "Выключить звук");
-    feed.querySelectorAll("video").forEach((v) => { v.muted = muted; });
-  }
-
-  function loadSlide(slide) {
-    const video = slide.querySelector("video");
-    if (video) {
-      if (!video.getAttribute("src")) {
-        video.src = video.dataset.src;
-        video.preload = "auto";
-      }
-      return;
-    }
+  function loadEmbed(slide) {
     const wrap = slide.querySelector(".frame-wrap");
     if (wrap && !wrap.querySelector("iframe")) {
       const iframe = el("iframe");
@@ -212,36 +262,33 @@
     }
   }
 
-  function unloadSlide(slide) {
-    const video = slide.querySelector("video");
-    if (video) {
-      if (video.getAttribute("src")) {
-        video.pause();
-        video.removeAttribute("src");
-        video.load(); // освобождаем память и сеть
-      }
-      return;
-    }
+  function unloadEmbed(slide) {
     const wrap = slide.querySelector(".frame-wrap");
     if (wrap) wrap.replaceChildren();
   }
 
-  function updateLoaded() {
+  function updateSlides() {
     slides.forEach((slide, i) => {
-      if (Math.abs(i - current) <= LOAD_RADIUS) loadSlide(slide);
-      else unloadSlide(slide);
-      const video = slide.querySelector("video");
-      if (!video) return;
-      if (i === current) {
-        play(video);
-      } else if (!video.paused) {
-        video.pause();
-        video.currentTime = 0;
+      if (Math.abs(i - current) <= LOAD_RADIUS) loadEmbed(slide);
+      else unloadEmbed(slide);
+      if (i !== current) {
+        slide.classList.remove("paused", "loading");
+        const bar = slide.querySelector(".progress-bar");
+        if (bar) bar.style.width = "0";
       }
     });
+    const item = items[current];
+    const slide = currentSlide();
+    if (item && slide && !item.embedOnly) {
+      showVideo(slide, item);
+    } else {
+      player.pause();
+      if (player.parentNode) player.remove();
+    }
+    preloadNext();
   }
 
-  // Какой слайд сейчас на экране
+  // Какой слайд сейчас на экране: как только новость перелистнули, запускаем её видео
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -250,7 +297,7 @@
           if (i !== current) {
             current = i;
             haptic();
-            updateLoaded();
+            updateSlides();
           }
         }
       });
@@ -261,7 +308,9 @@
   function render() {
     observer.disconnect();
     feed.replaceChildren();
-    slides = allItems().map(createSlide);
+    items = allItems();
+    slides = items.map(createSlide);
+    player.dataset.post = "";
     if (!slides.length) {
       feed.append(document.getElementById("empty-tpl").content.cloneNode(true));
     } else {
@@ -270,7 +319,7 @@
     }
     current = 0;
     feed.scrollTop = 0;
-    updateLoaded();
+    updateSlides();
   }
 
   function go(delta) {
@@ -284,18 +333,34 @@
     if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); go(-1); }
   });
 
+  // Первое касание в любом месте экрана включает звук, и дальше все видео
+  // при перелистывании сразу играют со звуком.
+  function unmuteOnFirstTouch(e) {
+    if (e.target === soundBtn) return; // кнопка звука сама разберётся
+    document.removeEventListener("pointerup", unmuteOnFirstTouch, true);
+    document.removeEventListener("keydown", unmuteOnFirstTouch, true);
+    if (!muted) return;
+    setMuted(false);
+    if (player.parentNode) play();
+    // Это касание только включает звук, а не ставит видео на паузу
+    if (e.target === player) {
+      player.addEventListener("click", (ev) => ev.stopImmediatePropagation(), { capture: true, once: true });
+    }
+  }
+  document.addEventListener("pointerup", unmuteOnFirstTouch, true);
+  document.addEventListener("keydown", unmuteOnFirstTouch, true);
+
   soundBtn.addEventListener("click", () => {
+    document.removeEventListener("pointerup", unmuteOnFirstTouch, true);
     setMuted(!muted);
-    const video = slides[current] && slides[current].querySelector("video");
-    if (video && video.paused) play(video);
+    if (player.parentNode) play();
   });
 
   // Видео на паузу, когда приложение свернули
   document.addEventListener("visibilitychange", () => {
-    const video = slides[current] && slides[current].querySelector("video");
-    if (!video) return;
-    if (document.hidden) video.pause();
-    else play(video);
+    if (!player.parentNode) return;
+    if (document.hidden) player.pause();
+    else play();
   });
 
   // Встроенный пост сообщает свою высоту, подгоняем под неё окно

@@ -23,6 +23,7 @@
     bookmark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
     bookmarkOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="#ffc531" stroke="#ffc531" stroke-width="2" stroke-linejoin="round"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.8 4.5 6.6 4.5c2.2 0 3.7 1.2 5.4 3.1 1.7-1.9 3.2-3.1 5.4-3.1 3.8 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
   };
 
@@ -40,6 +41,7 @@
     tg.expand();
     if (!tg.initData) return; // открыто в обычном браузере, а не в Telegram
     syncSavedFromCloud();
+    syncLikedFromCloud();
     // Чтобы свайп вниз листал ленту, а не закрывал приложение
     if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
     try {
@@ -80,21 +82,26 @@
         .map((it) => (it.media || !it.video ? it : Object.assign({}, it, {
           media: [{ type: "video", src: it.video, poster: it.poster || "" }], // старый формат feed.json
         })))
-        .filter((it) => Array.isArray(it.media) && it.media.length);
+        .filter((it) => it.embedOnly || (Array.isArray(it.media) && it.media.length));
     } catch (e) {
       feedItems = [];
     }
   }
 
   // Посты без прямой ссылки на видео показываем как обычный встроенный пост
+  // Порядок берём из feed.json: он грузится всегда свежим. posts.js — запасной вариант.
   function allItems() {
     const byPost = new Map(feedItems.map((it) => [it.post, it]));
     const base = (window.FEED_POSTS || []).map(normalize).filter(Boolean);
-    const order = base.concat(feedItems.map((it) => it.post));
+    const order = feedItems.map((it) => it.post).concat(base);
     const seen = new Set();
     return order
       .filter((p) => !seen.has(p) && seen.add(p))
-      .map((p) => byPost.get(p) || { post: p, channel: p.split("/")[0], title: "@" + p.split("/")[0], embedOnly: true });
+      .map((p) => {
+        const it = byPost.get(p);
+        if (it && !it.embedOnly) return it;
+        return { post: p, channel: p.split("/")[0], title: "@" + p.split("/")[0], embedOnly: true };
+      });
   }
 
   // --- Общий плеер ---
@@ -146,10 +153,6 @@
     slides[index].replaceWith(replacement);
     slides[index] = replacement;
     updateSlides();
-  });
-  player.addEventListener("click", () => {
-    if (player.paused) play();
-    else player.pause();
   });
 
   function play() {
@@ -265,7 +268,7 @@
   function updateSaveButton(btn) {
     const on = saved.includes(btn.dataset.post);
     btn.classList.toggle("on", on);
-    btn.innerHTML = on ? ICONS.bookmarkOn : ICONS.bookmark;
+    btn.querySelector(".icon").innerHTML = on ? ICONS.bookmarkOn : ICONS.bookmark;
     btn.setAttribute("aria-label", on ? "Убрать из сохранённых" : "Сохранить");
   }
 
@@ -371,6 +374,101 @@
     });
   }
 
+  // --- Лайки ---
+  // Telegram не даёт приложению ставить реакцию на пост канала, поэтому лайки
+  // хранятся у человека: на телефоне и, в Telegram 6.9+, в облаке Telegram.
+  const LIKED_KEY = "tgvideo.liked";
+  let liked = (() => {
+    try {
+      const list = JSON.parse(localStorage.getItem(LIKED_KEY) || "[]");
+      return Array.isArray(list) ? list.filter((x) => typeof x === "string") : [];
+    } catch (e) {
+      return [];
+    }
+  })();
+
+  function persistLiked() {
+    try { localStorage.setItem(LIKED_KEY, JSON.stringify(liked)); } catch (e) { /* нет места */ }
+    const store = cloud();
+    if (store) {
+      try { store.setItem("liked", JSON.stringify(liked.slice(0, 150))); } catch (e) { /* не вышло */ }
+    }
+    document.querySelectorAll(".like-btn").forEach(updateLikeButton);
+  }
+
+  function syncLikedFromCloud() {
+    const store = cloud();
+    if (!store) return;
+    store.getItem("liked", (err, value) => {
+      if (err || !value) return;
+      try {
+        const merged = [...new Set(liked.concat(JSON.parse(value)))];
+        if (merged.length !== liked.length) {
+          liked = merged;
+          persistLiked();
+        }
+      } catch (e) { /* испорченное значение */ }
+    });
+  }
+
+  function updateLikeButton(btn) {
+    const on = liked.includes(btn.dataset.post);
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-label", on ? "Убрать лайк" : "Нравится");
+  }
+
+  function toggleLike(post, onlyAdd) {
+    const on = liked.includes(post);
+    if (on && onlyAdd) return;
+    liked = on ? liked.filter((p) => p !== post) : [post].concat(liked);
+    persistLiked();
+    if (!on) {
+      haptic();
+      const btn = document.querySelector('.slide[data-post="' + CSS.escape(post) + '"] .like-btn');
+      if (btn) {
+        btn.classList.remove("pop");
+        void btn.offsetWidth; // перезапуск анимации
+        btn.classList.add("pop");
+      }
+    }
+  }
+
+  // Касание по видео или фото: одно — пауза, два подряд — лайк с большим сердцем
+  let lastTap = { t: 0, x: 0, y: 0 };
+  let singleTapTimer = 0;
+  function onMediaTap(e) {
+    const target = e.target;
+    if (!(target.classList.contains("video") || target.classList.contains("video-holder"))) return;
+    const slide = target.closest(".slide");
+    if (!slide || Number(slide.dataset.index) !== current) return;
+    const now = performance.now();
+    const isDouble = now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60;
+    lastTap = { t: isDouble ? 0 : now, x: e.clientX, y: e.clientY };
+    clearTimeout(singleTapTimer);
+    if (isDouble) {
+      toggleLike(slide.dataset.post, true);
+      burstHeart(slide, e.clientX, e.clientY);
+      return;
+    }
+    singleTapTimer = setTimeout(() => {
+      if (target === player) {
+        if (player.paused) play();
+        else player.pause();
+      }
+    }, 280);
+  }
+
+  function burstHeart(slide, x, y) {
+    const heart = el("span", "burst");
+    heart.innerHTML = ICONS.heart;
+    const rect = slide.getBoundingClientRect();
+    heart.style.left = x - rect.left + "px";
+    heart.style.top = y - rect.top + "px";
+    heart.style.setProperty("--tilt", Math.round(Math.random() * 40 - 20) + "deg");
+    slide.append(heart);
+    heart.addEventListener("animationend", () => heart.remove());
+  }
+
   // --- Слайды ---
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -386,13 +484,25 @@
   }
 
   // Столбик кнопок справа, как в TikTok: канал, комментарии, сохранить, поделиться, звук
+  // Кнопка столбика: крупная иконка и подпись под ней, как в TikTok
+  function actionButton(className, icon, label, aria) {
+    const btn = el("button", "action icon-action " + className);
+    btn.type = "button";
+    btn.setAttribute("aria-label", aria || label);
+    const ic = el("span", "icon");
+    ic.innerHTML = icon;
+    btn.append(ic, el("span", "label", label));
+    return btn;
+  }
+
   function createActions(item) {
     const actions = el("div", "actions");
 
+    // Аватарка канала с плюсом: открыть канал и подписаться
     const channel = el("button", "action avatar-btn");
     channel.type = "button";
     channel.setAttribute("aria-label", "Подписаться на " + (item.title || item.channel));
-    const avatar = el("span", "avatar", (item.title || item.channel).trim().charAt(0).toUpperCase());
+    const avatar = el("span", "avatar", (item.title || item.channel).replace(/^@/, "").trim().charAt(0).toUpperCase());
     if (item.avatar) {
       const img = el("img");
       img.src = item.avatar;
@@ -406,34 +516,32 @@
     channel.addEventListener("click", () => openLink("https://t.me/" + item.channel));
     actions.append(channel);
 
+    const like = actionButton("like-btn", ICONS.heart, "Нравится");
+    like.dataset.post = item.post;
+    updateLikeButton(like);
+    like.addEventListener("click", () => toggleLike(item.post));
+    actions.append(like);
+
     // Комментарии к посту открываются в самом Telegram
-    const comments = el("button", "action icon-action");
-    comments.type = "button";
-    comments.setAttribute("aria-label", "Комментарии");
-    comments.innerHTML = ICONS.comment;
+    const comments = actionButton("", ICONS.comment, "Обсудить", "Комментарии");
     comments.addEventListener("click", () => openLink("https://t.me/" + item.post + "?comment=1"));
     actions.append(comments);
 
-    // Сохранить: в «Мои сохранённые» приложения и через окно Telegram в «Избранное»
-    const save = el("button", "action icon-action save-btn");
-    save.type = "button";
+    // Сохранить: в «Сохранённые» приложения и через окно Telegram в «Избранное»
+    const save = actionButton("save-btn", ICONS.bookmark, "Сохранить");
     save.dataset.post = item.post;
     updateSaveButton(save);
     save.addEventListener("click", () => toggleSaved(item));
     actions.append(save);
 
-    const share = el("button", "action icon-action");
-    share.type = "button";
-    share.setAttribute("aria-label", "Поделиться или переслать");
-    share.innerHTML = ICONS.share;
+    const share = actionButton("", ICONS.share, "Репост", "Переслать пост");
     share.addEventListener("click", () => {
-      const url = "https://t.me/" + item.post;
-      openLink("https://t.me/share/url?url=" + encodeURIComponent(url));
+      openLink("https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + item.post));
     });
     actions.append(share);
 
     if (!item.embedOnly) {
-      const sound = el("button", "action icon-action sound-btn");
+      const sound = el("button", "action sound-btn");
       sound.type = "button";
       updateSoundButton(sound);
       sound.addEventListener("click", () => {
@@ -447,7 +555,10 @@
 
   function createInfo(item) {
     const info = el("div", "info");
-    info.append(el("div", "channel", item.title || "@" + item.channel));
+    const head = el("div", "channel-line");
+    head.append(el("span", "channel", item.title || "@" + item.channel));
+    if (item.views) head.append(el("span", "views", item.views + " просмотров"));
+    info.append(head);
     if (item.text) {
       const text = el("p", "text", item.text);
       info.append(text);
@@ -497,9 +608,6 @@
       const page = el("div", "media-page");
       const holder = el("div", "video-holder"); // фото или обложка видео, пока не приехал плеер
       if (picture(m)) holder.style.backgroundImage = cssUrl(picture(m));
-      holder.addEventListener("click", (e) => {
-        if (e.target === holder && index === current && m.type === "video") play();
-      });
       page.append(holder);
       track.append(page);
     });
@@ -573,6 +681,7 @@
   // и она всегда встаёт ровно по экрану. Альбомы листаются вбок как обычно.
   const pages = el("div", "pages");
   feed.append(pages);
+  pages.addEventListener("click", onMediaTap);
   let pageHeight = 0;
 
   function setOffset(dy, animate) {

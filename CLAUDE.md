@@ -31,6 +31,10 @@
 - Сеть окружения `tgvideo` пускает на t.me, telegram.org и nikita67228.github.io,
   но не на cdn*.telesco.pe (сами видео). В Playwright подменяй видео через
   `page.route`; у Chromium нет H.264, mp4 из Telegram он не проиграет.
+- GitHub Pages кэширует файлы до 10 минут: при каждом изменении `app.js`,
+  `style.css` или `posts.js` увеличивай `?v=N` у них в `index.html`.
+- `feed.json` хранит все посты из `posts.js` по порядку; посты без фото и видео
+  там с `embedOnly: true`. Порядок ленты берётся из `feed.json`.
 - Никаких ключей и токенов в репозитории. Ключ бота от @BotFather в код не кладём.
 
 ## Git

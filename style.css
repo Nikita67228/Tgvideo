@@ -7,7 +7,7 @@
   --tg-row: var(--tg-content-safe-area-inset-top, 0px);
   --safe-top: calc(var(--inset-top) + var(--tg-row));
   --safe-bottom: calc(var(--inset-bottom) + var(--tg-content-safe-area-inset-bottom, 0px));
-  --actions-width: 64px;
+  --actions-width: 66px;
 }
 
 * { box-sizing: border-box; }
@@ -176,16 +176,16 @@ button {
 }
 body.sound-on .sound-hint { display: none; }
 
-/* --- Столбик кнопок справа --- */
+/* --- Столбик кнопок справа, как в TikTok --- */
 .actions {
   position: absolute;
-  right: 8px;
-  bottom: calc(var(--safe-bottom) + 28px);
-  width: 48px;
+  right: 6px;
+  bottom: calc(var(--safe-bottom) + 20px);
+  width: 60px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   z-index: 2;
 }
 
@@ -198,20 +198,63 @@ body.sound-on .sound-hint { display: none; }
 }
 
 .icon-action {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 60px;
+}
+.icon-action .icon {
   display: grid;
   place-items: center;
-  background: rgb(0 0 0 / 0.35);
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
+  width: 44px;
+  height: 40px;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.55));
+  transition: transform 0.12s;
 }
-.icon-action svg { width: 26px; height: 26px; }
-.icon-action:active { transform: scale(0.92); }
+.icon-action .icon svg { width: 34px; height: 34px; }
+.icon-action:active .icon { transform: scale(0.88); }
+.icon-action .label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
+}
+
+.like-btn.on .icon { color: var(--accent); }
+.like-btn.pop .icon { animation: like-pop 0.35s ease-out; }
+@keyframes like-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* Большое сердце при двойном касании */
+.burst {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  margin: -55px 0 0 -55px;
+  color: var(--accent);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.35));
+  animation: burst 0.8s ease-out forwards;
+  z-index: 4;
+}
+.burst svg { width: 100%; height: 100%; }
+@keyframes burst {
+  0% { transform: rotate(var(--tilt)) scale(0.2); opacity: 0; }
+  15% { transform: rotate(var(--tilt)) scale(1.15); opacity: 1; }
+  30% { transform: rotate(var(--tilt)) scale(0.95); }
+  70% { transform: rotate(var(--tilt)) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--tilt)) translateY(-60px) scale(1.3); opacity: 0; }
+}
 
 .avatar-btn {
   width: 48px;
-  height: 56px; /* место под плюс снизу */
+  height: 58px; /* место под плюс снизу */
+  margin-bottom: 4px;
 }
 .avatar {
   position: relative;
@@ -247,6 +290,17 @@ body.sound-on .sound-hint { display: none; }
 }
 .avatar-plus svg { width: 14px; height: 14px; }
 
+/* Звук: маленькая кнопка внизу столбика */
+.sound-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.35);
+}
+.sound-btn svg { width: 20px; height: 20px; }
+
 /* --- Канал и подпись слева снизу --- */
 .info {
   position: absolute;
@@ -260,14 +314,26 @@ body.sound-on .sound-hint { display: none; }
 }
 .info > * { pointer-events: auto; }
 
-.channel {
+.channel-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   margin-bottom: 6px;
+  min-width: 0;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.channel {
+  min-width: 0;
   font-weight: 700;
   font-size: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.views {
+  flex: none;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.75);
 }
 
 .text {
@@ -317,7 +383,7 @@ body.sound-on .sound-hint { display: none; }
   -webkit-user-select: text;
   user-select: text;
 }
-.info.expanded .channel,
+.info.expanded .channel-line,
 .info.expanded .more { text-shadow: none; }
 .slide.caption-open .actions,
 .slide.caption-open .dots,
@@ -376,7 +442,6 @@ body.sound-on .sound-hint { display: none; }
 code { font-size: 0.92em; }
 
 /* --- Сохранённые --- */
-.save-btn.on { background: rgb(0 0 0 / 0.5); }
 
 /* Кнопка «Сохранённые»: по центру, в ряду кнопок Telegram (там посередине свободно) */
 .saved-pill {

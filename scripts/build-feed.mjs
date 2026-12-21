@@ -93,6 +93,7 @@ function parseEmbed(post, html) {
   if (media.some((x) => !x.src)) return { skip: "видео слишком большое для встраивания" };
   const owner = html.match(/class="tgme_widget_message_owner_name"[^>]*>(?:<span[^>]*>)?([^<]+)/);
   const text = innerOf(html, "tgme_widget_message_text");
+  const views = html.match(/class="tgme_widget_message_views">([^<]+)</);
   const avatar = html.match(/tgme_widget_message_user_photo[^"]*"(?:[^>]*data-content="([^"]*)")?[^>]*>\s*(?:<img src="([^"]+)")?/);
   return {
     post,
@@ -100,6 +101,7 @@ function parseEmbed(post, html) {
     title: owner ? decodeEntities(owner[1]).trim() : post.split("/")[0],
     text: text ? htmlToText(text) : "",
     avatar: avatar && avatar[2] ? decodeEntities(avatar[2]) : "",
+    views: views ? views[1].trim() : "",
     media,
   };
 }
@@ -117,13 +119,19 @@ const items = [];
 for (const post of posts) {
   try {
     const item = await fetchPost(post);
-    if (item.skip) console.warn(`пропущен ${post}: ${item.skip}`);
-    else items.push(item);
+    if (item.skip) {
+      console.warn(`как обычный пост ${post}: ${item.skip}`);
+      items.push({ post, channel: post.split("/")[0], embedOnly: true });
+    } else {
+      items.push(item);
+    }
   } catch (e) {
-    console.warn(`пропущен ${post}: ${e.message}`);
+    console.warn(`как обычный пост ${post}: ${e.message}`);
+    items.push({ post, channel: post.split("/")[0], embedOnly: true });
   }
 }
 
 await writeFile(path.join(root, "feed.json"), JSON.stringify({ items }, null, 2) + "\n");
-console.log(`feed.json: ${items.length} из ${posts.length} постов`);
-if (posts.length && !items.length) process.exitCode = 1;
+const full = items.filter((i) => !i.embedOnly).length;
+console.log(`feed.json: ${full} из ${posts.length} постов на весь экран`);
+if (posts.length && !full) process.exitCode = 1;

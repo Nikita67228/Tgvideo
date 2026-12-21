@@ -185,7 +185,7 @@ async function reply() {
   try {
     feed = JSON.parse(await readFile(path.join(root, "feed.json"), "utf8"));
   } catch (e) { /* ленты ещё нет */ }
-  const inFeed = new Set(feed.items.map((i) => i.post.toLowerCase()));
+  const inFeed = new Set(feed.items.filter((i) => !i.embedOnly).map((i) => i.post.toLowerCase()));
 
   for (const r of state.replies) {
     let text = r.text;

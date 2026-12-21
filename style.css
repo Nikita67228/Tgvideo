@@ -46,6 +46,51 @@ html, body {
   filter: blur(28px) brightness(0.45);
 }
 
+/* Фото и видео поста; если их несколько, листаются вбок */
+.media-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.media-track::-webkit-scrollbar { display: none; }
+
+.media-page {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.dots {
+  position: absolute;
+  top: calc(var(--safe-top) + 24px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.4);
+}
+.dot.active { background: #fff; }
+
+.slide.photo .progress,
+.slide.photo .play-icon,
+.slide.photo .spinner { display: none; }
+
 /* Место под общий плеер; до его приезда здесь видна обложка ролика */
 .video-holder {
   position: absolute;
@@ -154,8 +199,21 @@ body.sound-on .sound-hint { display: none; }
 }
 .text.expanded {
   display: block;
-  max-height: 45vh;
+  max-height: 50vh;
   overflow-y: auto;
+}
+.info.expanded {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.8) 75%, transparent);
+}
+.more {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .progress {

@@ -5,90 +5,176 @@
       "channel": "telegram",
       "title": "Telegram News",
       "text": "Signed Gifts. You can now add your signature and a comment to gifts you buy via the gift marketplace.\n\nAugust Features\n1 • 2 • 3 • 4 • 5 • More",
-      "video": "https://cdn1.telesco.pe/file/6efb59a075.mp4?token=kpB4IwU5lZPmbZad9gQis8nd263AU5bnbfarXm7fCTea3-qm5hTJZ-WrKPo25fnIpq4Ki6TioC2vzd6xuguO_w84uorF31AreVS31tK9OwPVoOk1EsdoRPeejpT1cmHO3hiuWSi4DjqsSLg8Q0QoCFIyDBGh4Skju6e2i_x5VSGSL3o0iHuVrwC9DP1G8sovZC6hbVIurK4rPptEjXJvinubYlh-M1xQmzf2Pw_8TadscrGA0_scF14OV5A9r0ZPJK9Pgbwk_F35K3oJkIfGw4_UtS_JCg0tcYV1KLqTeeugRmWIPgM7oVopWsqlYjuAx3EhxYatQsClEG0ErBWF_Q",
-      "poster": "https://cdn1.telesco.pe/file/meHQtRWVIq_pNPzdN680UDTiNCU3nn4LlqneE6XyBtNs_hefPOYFY5nR75do_JXa0lnXpHZW-G10HL3cq7AVeC9xLLGnGDwQjZx_o-lu2du5s5z3Ez6c08NSf13c9bs3tpNCkSoTg4exz9yqCCshXM2cioiSp-9wKKyCxPFkU6ZO5k56XD-LCSyNyJHoHj5AyP7TKsndAHr7UHlEL_1317a6E1PwlSoFAyxY8oYQNWJp-hbjlJZO5f3swncfdT9am5EFREzY2Q8enV0qnpCAVm4EB6ABqWBkbLFKPI4WUWGN_ezQw7m1warWRnXWtOWVqrJbLmzW9rUlu7V3MJ0rqw",
-      "duration": "0:12"
+      "media": [
+        {
+          "type": "video",
+          "src": "https://cdn1.telesco.pe/file/6efb59a075.mp4?token=kpB4IwU5lZPmbZad9gQis8nd263AU5bnbfarXm7fCTea3-qm5hTJZ-WrKPo25fnIpq4Ki6TioC2vzd6xuguO_w84uorF31AreVS31tK9OwPVoOk1EsdoRPeejpT1cmHO3hiuWSi4DjqsSLg8Q0QoCFIyDBGh4Skju6e2i_x5VSGSL3o0iHuVrwC9DP1G8sovZC6hbVIurK4rPptEjXJvinubYlh-M1xQmzf2Pw_8TadscrGA0_scF14OV5A9r0ZPJK9Pgbwk_F35K3oJkIfGw4_UtS_JCg0tcYV1KLqTeeugRmWIPgM7oVopWsqlYjuAx3EhxYatQsClEG0ErBWF_Q",
+          "poster": "https://cdn1.telesco.pe/file/meHQtRWVIq_pNPzdN680UDTiNCU3nn4LlqneE6XyBtNs_hefPOYFY5nR75do_JXa0lnXpHZW-G10HL3cq7AVeC9xLLGnGDwQjZx_o-lu2du5s5z3Ez6c08NSf13c9bs3tpNCkSoTg4exz9yqCCshXM2cioiSp-9wKKyCxPFkU6ZO5k56XD-LCSyNyJHoHj5AyP7TKsndAHr7UHlEL_1317a6E1PwlSoFAyxY8oYQNWJp-hbjlJZO5f3swncfdT9am5EFREzY2Q8enV0qnpCAVm4EB6ABqWBkbLFKPI4WUWGN_ezQw7m1warWRnXWtOWVqrJbLmzW9rUlu7V3MJ0rqw",
+          "duration": "0:12"
+        }
+      ]
+    },
+    {
+      "post": "telegram/458",
+      "channel": "telegram",
+      "title": "Telegram News",
+      "text": "Placeholders for App Updates. If a user with an outdated app encounters a new feature, they can now instantly tap to download the latest update.\n\nAugust Features\n1 • 2 • 3 • 4 • 5 • More",
+      "media": [
+        {
+          "type": "photo",
+          "src": "https://cdn1.telesco.pe/file/OIrDbNZsm0WtG8-l19_NuX5fCfZkBdVgCBVox3VkJnB2NM2g8Z-Oz5FEWmvfSCx02hbo8F_eyTKGCfKaQ_gwuvP2j3VMKHLaJe4RAXZfij4rvkF7Rfm14kHq1hRjWf2jWHNdAJ6delw6ywqnGsUydXPsN5WP7oYUuDjGdSuxvHT-Z5PAa0smuUJDTwA8L2BeeAe3QBrILJt_6hOFaQIyLvETzKY5Lue4EJBfnkLqLf6eCy3skO-jk8eLlvwkI80LwBMNzHTtKt2n8XHOn0PTJFokYI7-XIro7tLEgOOa5IJX2OF3OmOnF7WEU69vImlbUNjWR04PadmCuxqSv8MbGA.jpg"
+        }
+      ]
+    },
+    {
+      "post": "telegram/457",
+      "channel": "telegram",
+      "title": "Telegram News",
+      "text": "Inline Documents. The rich text editor now supports inline documents, files and music anywhere in your text.\n\nAugust Features\n1 • 2 • 3 • 4 • 5 • More",
+      "media": [
+        {
+          "type": "photo",
+          "src": "https://cdn1.telesco.pe/file/q7jaCc1lpLEA_9Jh5PQQi1HJMbu7BzuaK5LVFqE6zc1G88mAd2v2EK9y9OlqgcNpdtDFH1eR4mMnQu410q4piDtQLrs5D7ElUWdEVLSfXX21QgdIkeGnkmliYcKseH6GJh6qc-8_12OFYOzau7UqdjMlzbRPabEIn1MJRKj0ojLPL92nMtoEVasuQ4yT0ACPPuBfSrmGJ9MGSAzc_VYQG3B43_0sZ879bcKLNljrNIjm_blq4pwr5eJbAvw1KxHfbkydmJHXxSfHtX5GK9prPOoRJgAmfkXxuaNdWMzH7JOLOY8P7t3tObX5C0F_o4pWepRZ8tt1KcKo6tW1dznLBg.jpg"
+        }
+      ]
     },
     {
       "post": "telegram/456",
       "channel": "telegram",
       "title": "Telegram News",
       "text": "Buttons Inside Messages. Developers are now able to put multiple buttons inside a message and create custom flows.\n\nAugust Features\n1 • 2 • 3 • 4 • 5 • More",
-      "video": "https://cdn1.telesco.pe/file/72caa72e9c.mp4?token=fjN5GVkoB9L0494Go3X2ZdD414SXY424yyjjyJej-3sUNZPnsiI5m4gagWV3wKO34z3OikqeCUs22c2aOmXOcbwqEu3lIfYQKBxxlL5ryy4C0Q6tZYA2l-WYkTTr9iS8jijS2oyj2iodp64047EyZYnI6C-YYm9ZShoEnWpUs9Yeasb43T0EhxhBYXyw9nfKMo8HckVwext6uFnfwMIqMbl1FUrWk2XFlOqOIQrFTS2beulBbnH2KsCZgJEVBzby2j3yU0SSAkCIGpbjvWnLLuOFzif_2x4LkfmhHurTcQSh-zikv5zsRtzfIt8DOL_Up08PbBiB-3tD6ORMffshew",
-      "poster": "https://cdn1.telesco.pe/file/Q6iHfuD5T-ICCsSaP6JqD8vr9KZlCe5UMBEE8PAUT9N7whXz1lQrGhKD_a5_68_XK-j3E9fp6tQJO8gD1y1VHwiv1wGHJ_BV-U2cxotcTrRv8ntxiGDa_GX5VTeI5XdFoUGA80EeYeUENKk2FSobsyfpZ9pGGmC67K8SWHPRgyAxmMcCZE6gGJeNHUCnKIABf5zzON_LqSjt9kiNX1U93ZtRhTaTuhh1hertoEVi1FwTCru42MLxZSDd_tmFrVoy8O_Ma3wV3waEvEtGRIbrQK159R-0mUjOkjnBSM2L7tgAgL-gULqSZpYQGK57yBE02BE1l46KA2Zsf9tDMJdJxA",
-      "duration": "0:10"
+      "media": [
+        {
+          "type": "video",
+          "src": "https://cdn1.telesco.pe/file/72caa72e9c.mp4?token=fjN5GVkoB9L0494Go3X2ZdD414SXY424yyjjyJej-3sUNZPnsiI5m4gagWV3wKO34z3OikqeCUs22c2aOmXOcbwqEu3lIfYQKBxxlL5ryy4C0Q6tZYA2l-WYkTTr9iS8jijS2oyj2iodp64047EyZYnI6C-YYm9ZShoEnWpUs9Yeasb43T0EhxhBYXyw9nfKMo8HckVwext6uFnfwMIqMbl1FUrWk2XFlOqOIQrFTS2beulBbnH2KsCZgJEVBzby2j3yU0SSAkCIGpbjvWnLLuOFzif_2x4LkfmhHurTcQSh-zikv5zsRtzfIt8DOL_Up08PbBiB-3tD6ORMffshew",
+          "poster": "https://cdn1.telesco.pe/file/Q6iHfuD5T-ICCsSaP6JqD8vr9KZlCe5UMBEE8PAUT9N7whXz1lQrGhKD_a5_68_XK-j3E9fp6tQJO8gD1y1VHwiv1wGHJ_BV-U2cxotcTrRv8ntxiGDa_GX5VTeI5XdFoUGA80EeYeUENKk2FSobsyfpZ9pGGmC67K8SWHPRgyAxmMcCZE6gGJeNHUCnKIABf5zzON_LqSjt9kiNX1U93ZtRhTaTuhh1hertoEVi1FwTCru42MLxZSDd_tmFrVoy8O_Ma3wV3waEvEtGRIbrQK159R-0mUjOkjnBSM2L7tgAgL-gULqSZpYQGK57yBE02BE1l46KA2Zsf9tDMJdJxA",
+          "duration": "0:10"
+        }
+      ]
     },
     {
       "post": "telegram/455",
       "channel": "telegram",
       "title": "Telegram News",
       "text": "Welcome Messages. Group and channel owners can now add messages that appear when a new member joins.\n\nThese messages are only visible to the person who joins the chat.\n\nAugust Features\n1 • 2 • 3 • 4 • 5 • More",
-      "video": "https://cdn1.telesco.pe/file/566183f75b.mp4?token=YTmvEuB0dZ4Z2k02HI1JEk4stCFIYpu74PfwWxPhquqxiYbY_y9kb251adYA8_933mWZRSlfgOvgSp3S8Vsr-esACtYUJWWZ2RG7DknJgkMKRD3hmGMj5Zy7bGAjc_x2QDMoj4MWWzotAVrdzshDOGTgMgU-WpRCBbMU58emP1-V8S_XTBemHlHMNK0cOxFl_j3Mi_cecl0eoNtOQA5ilTXXDzh5yyzKOqMdVBHNcZo973Xtko38WdlOYmeX94BwrxjtE0wz8HvnN2guCq5_2SYL0kM4EnvJlJNzU_T3BN6sF5cqkS_hx2wJJGgzH29OpF9ohnPE9yhA6CRm9Iu43w",
-      "poster": "https://cdn1.telesco.pe/file/CiKFeWP-c2SL_N5dpGNEwCSxPeQwOcdxM8HLrHE0nxfI_6wZLlKmxBuUXHMxaTzvpSx2r6Pr9tfvMowpvTg-2dDmsH7sgPdfGUZ2esxWlBMY1wd2qVe-TFZ3BH1-NEkKeP6K21UeJEn7Zy4baduDgQnXKUXgpw3WZVfRfRmLevMo56AOHXAZCT2sEq0SULGUowuf8hXeZjL-89TI0z8_YAa3KjS4a4xsFiNEnJGDy1Vih4YzxDvMNFzAXIUUUJljj-aJfRfQyg2TfOgpMQi8M9-te_dgP-EDq8btlmF3A-4dtdVmvtO_Cn14wCtHtIEH2Gz5QDliA_woo5fGJrquIQ",
-      "duration": "0:10"
+      "media": [
+        {
+          "type": "video",
+          "src": "https://cdn1.telesco.pe/file/566183f75b.mp4?token=YTmvEuB0dZ4Z2k02HI1JEk4stCFIYpu74PfwWxPhquqxiYbY_y9kb251adYA8_933mWZRSlfgOvgSp3S8Vsr-esACtYUJWWZ2RG7DknJgkMKRD3hmGMj5Zy7bGAjc_x2QDMoj4MWWzotAVrdzshDOGTgMgU-WpRCBbMU58emP1-V8S_XTBemHlHMNK0cOxFl_j3Mi_cecl0eoNtOQA5ilTXXDzh5yyzKOqMdVBHNcZo973Xtko38WdlOYmeX94BwrxjtE0wz8HvnN2guCq5_2SYL0kM4EnvJlJNzU_T3BN6sF5cqkS_hx2wJJGgzH29OpF9ohnPE9yhA6CRm9Iu43w",
+          "poster": "https://cdn1.telesco.pe/file/CiKFeWP-c2SL_N5dpGNEwCSxPeQwOcdxM8HLrHE0nxfI_6wZLlKmxBuUXHMxaTzvpSx2r6Pr9tfvMowpvTg-2dDmsH7sgPdfGUZ2esxWlBMY1wd2qVe-TFZ3BH1-NEkKeP6K21UeJEn7Zy4baduDgQnXKUXgpw3WZVfRfRmLevMo56AOHXAZCT2sEq0SULGUowuf8hXeZjL-89TI0z8_YAa3KjS4a4xsFiNEnJGDy1Vih4YzxDvMNFzAXIUUUJljj-aJfRfQyg2TfOgpMQi8M9-te_dgP-EDq8btlmF3A-4dtdVmvtO_Cn14wCtHtIEH2Gz5QDliA_woo5fGJrquIQ",
+          "duration": "0:10"
+        }
+      ]
     },
     {
       "post": "telegram/453",
       "channel": "telegram",
       "title": "Telegram News",
       "text": "350 Million GIFs. The GIF panel now contains over 350 million GIFs in 36 languages.\n\nYour Telegram GIF searches are entirely private and do not rely on any third parties.\n\nJuly Features\n1 • 2 • 3 • 4 • More",
-      "video": "https://cdn1.telesco.pe/file/e07208aa9b.mp4?token=sQscHdpgf-G1Txw26Kg6l9az-Z-WlY2UlhxSCqmlS16XpEPEoqm-2d6tIicUbknOx6FTm8gSG0dzHJ-xjc8zLtt4PER8C45gpVQs1y7duAWCBWhu8D2RoGNxmoZ7ykXgEdjY7g_cYO-WRSLLrox2w5pUTp0N85MZWzBofXzJ31OwvVudmZL2ZH_1PwOPZ7rM0CQNon1QrzV89nMfxdpoxIiJ8e13EMye4UwflUlwcJdGv51CmZ-yapJYYm2kfWkKxi88IkAIUe3ieMekLUzOAalS6-vquH6VnW52EV-OIec2jtQsFG8uSUIjbK-0H01eqqUxAgobbXHntbrDytT7DA",
-      "poster": "https://cdn1.telesco.pe/file/g3KBbS1hEuT4t4d19-MwKl0uz1TIsnz5gC4moxHQpUgA1T1E735czJ2RIZXL3dKDvwV-bTC0njsrdGBPvAKLOta_UgxX6dA-921acBsOHgWbuaPqGxOtWjClu4o0ESESDuOMhl7oU1Gl0UySEUS_S8pdig3n6sU_o51fSK6q0xLIYgIgMdTEwOWgabyVeBVfL7x0JBLODT4tj78ZOAdib4DXfu33JgJ_AGs2xh4RIoJZsSWPPYt5nAw0Qu1JC-EaNbL6gx52RrGcEo2Br0ZcWx1oXX9nVXBXnC9XJUHDptEb9Ug81ZBK3j-bFF_SIadePQ7okMgJ1YeIEecvx9goIg",
-      "duration": "0:09"
+      "media": [
+        {
+          "type": "video",
+          "src": "https://cdn1.telesco.pe/file/e07208aa9b.mp4?token=sQscHdpgf-G1Txw26Kg6l9az-Z-WlY2UlhxSCqmlS16XpEPEoqm-2d6tIicUbknOx6FTm8gSG0dzHJ-xjc8zLtt4PER8C45gpVQs1y7duAWCBWhu8D2RoGNxmoZ7ykXgEdjY7g_cYO-WRSLLrox2w5pUTp0N85MZWzBofXzJ31OwvVudmZL2ZH_1PwOPZ7rM0CQNon1QrzV89nMfxdpoxIiJ8e13EMye4UwflUlwcJdGv51CmZ-yapJYYm2kfWkKxi88IkAIUe3ieMekLUzOAalS6-vquH6VnW52EV-OIec2jtQsFG8uSUIjbK-0H01eqqUxAgobbXHntbrDytT7DA",
+          "poster": "https://cdn1.telesco.pe/file/g3KBbS1hEuT4t4d19-MwKl0uz1TIsnz5gC4moxHQpUgA1T1E735czJ2RIZXL3dKDvwV-bTC0njsrdGBPvAKLOta_UgxX6dA-921acBsOHgWbuaPqGxOtWjClu4o0ESESDuOMhl7oU1Gl0UySEUS_S8pdig3n6sU_o51fSK6q0xLIYgIgMdTEwOWgabyVeBVfL7x0JBLODT4tj78ZOAdib4DXfu33JgJ_AGs2xh4RIoJZsSWPPYt5nAw0Qu1JC-EaNbL6gx52RrGcEo2Br0ZcWx1oXX9nVXBXnC9XJUHDptEb9Ug81ZBK3j-bFF_SIadePQ7okMgJ1YeIEecvx9goIg",
+          "duration": "0:09"
+        }
+      ]
+    },
+    {
+      "post": "telegram/452",
+      "channel": "telegram",
+      "title": "Telegram News",
+      "text": "Ephemeral Bot Messages. You can now send private commands to bots in group chats and receive replies that are only visible to you.\n\nJuly Features\n1 • 2 • 3 • 4 • More",
+      "media": [
+        {
+          "type": "photo",
+          "src": "https://cdn1.telesco.pe/file/F1N_Mht2P4nUawrauXLKbDpufc63CzPn-uKlnr97S9U9o0B-mdKkd-2XfrybHTQImZ_gcpkMjmZDszWkS_LXK_l5VVL-DloPRB00zdurVBJKy8-RQi1diD9My1q-ASa1U7b-BAxOOu7EL_ZX-qqvD5v-eQv18TaXwMCxeJWMLietKJv6kbOqxfwyVuTVDHaTy_oEI_xBITH0McxvHXPVzB_SJ3eyoVVSrAnvaOmTOMe3evYBhdfL9Mz8yeHqzIduYRxPNpgIV8ZkSJNIClkBxbahcF4Na6i6sKlM9ueAo9Gx5TbMeIy4pLo5VLMEwBR4Gy1KVFuf2mmQt_tw4KxeHQ.jpg"
+        }
+      ]
     },
     {
       "post": "telegram/451",
       "channel": "telegram",
       "title": "Telegram News",
       "text": "Telegram Communities. Several groups, channels and bots can now be linked together in a single community, where members can view and join other chats instantly.\n\nJuly Features\n1 • 2 • 3 • 4 • More",
-      "video": "https://cdn1.telesco.pe/file/6ca2d20645.mp4?token=KlFqNpAY2ZDgx7z2d1atX53mQ1ltI_uQ0KIohcQ-TYmvmV0lb-doKTkQxEDThcMG17HktyX7HMsIgemFPEHvQILzz3BHNZV1Ei6yqkEYetcINsHCV07yl--XSPt8UCPjuD1SpGXlPt27ySPcnUsROeLL2vg6nfnwe_vg9yG7DPOUG61VSaFsKxIch57Wf2_dCsOzrKkY1qPApy4AFUkviReWrm9XDHW5Lgeew9WPkkAJoE-cJ97bw4NyiLG2OgST-J11lt3rWgsuwf2zdYtnD9FaVzo1de-cXNVNy4DoGIVzyTw8X3EXO1q_LtZpLUucOUF9i-KUX2Q9vcotUV7x3zzoLYYGMqknLXWitR9ENcuYlvuH2_duRcW1gSNrDutwJRiNb4oohoOr2QiJZhWoYyGpijaw_6z9cGAq5qraeb67jIHbQJRGf3qFSIx1nXYKlYBH2IGEFbmyeDQT784STQ5YPI-eEt4U2NpNTzs5qqOhyJVQlX8AwFaoOXyE8JMF1U5N6F2kgYRk9lSL-fG7i4rS94h3rQJ8XKuOf9GXGF6tJT-wZRWgCS1AQJnzDxJQ0sz9GR52DM9Ho7mOsVJxsH0JrprSkZ-jLGCuNWz4izHcr0djjMAgjRxHVogYUkwXcmv5R27x7EdgEMGthHOr_gJwSqXM3BRMKCcD7HrBjy0",
-      "poster": "https://cdn1.telesco.pe/file/U8Pd3AR_GVpvZKh0GmmODUWo1GBbWC3vXIpCWniV88i_mbgvqcLxxDxEJpmw63ZtZ1rypumxjEcu2ysuJqh8JqBUaq9yFuK56FyDyODMWy72txXylnexPN1KRJaLOh6ibrMTy4ocAtqU_sOJa6eCoBWmm66FsMdCXgAc0rGC6jEH_ZkEYC8rDH3NBo-YcjRCXglLe_uarMq1iK7sLiDJ4Qvod1rG6ndzBDYd6EqxCZbincihN7CmL0pgBafeG4flH9P-FTA4TkmhQ-kIs69v3aobDaKHEqRcNDiqVz9LFIeUCetOSZdcNusfswwKitrpLUe7STyhEQcRc3jY0NF9xA",
-      "duration": "0:18"
+      "media": [
+        {
+          "type": "video",
+          "src": "https://cdn1.telesco.pe/file/6ca2d20645.mp4?token=KlFqNpAY2ZDgx7z2d1atX53mQ1ltI_uQ0KIohcQ-TYmvmV0lb-doKTkQxEDThcMG17HktyX7HMsIgemFPEHvQILzz3BHNZV1Ei6yqkEYetcINsHCV07yl--XSPt8UCPjuD1SpGXlPt27ySPcnUsROeLL2vg6nfnwe_vg9yG7DPOUG61VSaFsKxIch57Wf2_dCsOzrKkY1qPApy4AFUkviReWrm9XDHW5Lgeew9WPkkAJoE-cJ97bw4NyiLG2OgST-J11lt3rWgsuwf2zdYtnD9FaVzo1de-cXNVNy4DoGIVzyTw8X3EXO1q_LtZpLUucOUF9i-KUX2Q9vcotUV7x3zzoLYYGMqknLXWitR9ENcuYlvuH2_duRcW1gSNrDutwJRiNb4oohoOr2QiJZhWoYyGpijaw_6z9cGAq5qraeb67jIHbQJRGf3qFSIx1nXYKlYBH2IGEFbmyeDQT784STQ5YPI-eEt4U2NpNTzs5qqOhyJVQlX8AwFaoOXyE8JMF1U5N6F2kgYRk9lSL-fG7i4rS94h3rQJ8XKuOf9GXGF6tJT-wZRWgCS1AQJnzDxJQ0sz9GR52DM9Ho7mOsVJxsH0JrprSkZ-jLGCuNWz4izHcr0djjMAgjRxHVogYUkwXcmv5R27x7EdgEMGthHOr_gJwSqXM3BRMKCcD7HrBjy0",
+          "poster": "https://cdn1.telesco.pe/file/U8Pd3AR_GVpvZKh0GmmODUWo1GBbWC3vXIpCWniV88i_mbgvqcLxxDxEJpmw63ZtZ1rypumxjEcu2ysuJqh8JqBUaq9yFuK56FyDyODMWy72txXylnexPN1KRJaLOh6ibrMTy4ocAtqU_sOJa6eCoBWmm66FsMdCXgAc0rGC6jEH_ZkEYC8rDH3NBo-YcjRCXglLe_uarMq1iK7sLiDJ4Qvod1rG6ndzBDYd6EqxCZbincihN7CmL0pgBafeG4flH9P-FTA4TkmhQ-kIs69v3aobDaKHEqRcNDiqVz9LFIeUCetOSZdcNusfswwKitrpLUe7STyhEQcRc3jY0NF9xA",
+          "duration": "0:18"
+        }
+      ]
     },
     {
       "post": "telegram/450",
       "channel": "telegram",
       "title": "Telegram News",
       "text": "⭐️ Rich Text Editor. You can now create articles and long posts in a visual editor that supports dozens of formatting options and allows you to generate text with privacy-conscious AI tools.\n\nJuly Features\n1 • 2 • 3 • 4 • More",
-      "video": "https://cdn1.telesco.pe/file/9998a6a814.mp4?token=CdoAXyIYJfQwmziF5IpVno3H9w-I3BYU8vy9_UXFJBj3zPQbSL0lLKxmQONG_7cDPhmZB0EAzbkOrXT9ch1WZ18KDpD9U5x2tJiP4akJfp8-x_CAyWKMz6szmo2JAXDTJ5CTK2TdSQ71mytly6XkYPHqbaQfkZlQa-Aclv-BSAKv2G4kRrsHbiS0ygJmSSndi_b6dUPhgB-CelqzX62NyhU9J_7vz4rP1NMem0MJi6mry_5aWF5kUs4uBeso85-f3t1BBnum6ytHHYfk83NLN7pVcI7Lu2cImTDr4XtQBUAtSjix8T8HEmho0jPA5AYt3m03fl7qJSrwKNrV7X_ylA",
-      "poster": "https://cdn1.telesco.pe/file/n-FnNH0kwDivX75e61t5z-XnkjRLZ30KT3umb8_Bg-E8JoHsfP1z_AmBBJ7qG1hUma74NCay2Yb9KTLTaBnjk1LOW8fkHKk-G6Fjt3w6v6tfg7gcqVoBNYbZZya55w8goidOWwnjymCTiKtrVvZm5Ra5GZ0eZ-595u2ECLcmgJXvXoJLFRiWRxODAUaUDn8kHn1o6hZv3mrBFiujUfezrNuAFFCbuYq67HVV1JGfPvf0z_Pyka7AqCyR6ig2ZKRd_8MDyJZfaQ5uLMMa7ac0R-CYG8nLulxmtM5BZFrhgHINxOCTo7btqHZBA1yFcSfXpnxjj2eZBnY40uiWmeUjdg",
-      "duration": "0:14"
+      "media": [
+        {
+          "type": "video",
+          "src": "https://cdn1.telesco.pe/file/9998a6a814.mp4?token=CdoAXyIYJfQwmziF5IpVno3H9w-I3BYU8vy9_UXFJBj3zPQbSL0lLKxmQONG_7cDPhmZB0EAzbkOrXT9ch1WZ18KDpD9U5x2tJiP4akJfp8-x_CAyWKMz6szmo2JAXDTJ5CTK2TdSQ71mytly6XkYPHqbaQfkZlQa-Aclv-BSAKv2G4kRrsHbiS0ygJmSSndi_b6dUPhgB-CelqzX62NyhU9J_7vz4rP1NMem0MJi6mry_5aWF5kUs4uBeso85-f3t1BBnum6ytHHYfk83NLN7pVcI7Lu2cImTDr4XtQBUAtSjix8T8HEmho0jPA5AYt3m03fl7qJSrwKNrV7X_ylA",
+          "poster": "https://cdn1.telesco.pe/file/n-FnNH0kwDivX75e61t5z-XnkjRLZ30KT3umb8_Bg-E8JoHsfP1z_AmBBJ7qG1hUma74NCay2Yb9KTLTaBnjk1LOW8fkHKk-G6Fjt3w6v6tfg7gcqVoBNYbZZya55w8goidOWwnjymCTiKtrVvZm5Ra5GZ0eZ-595u2ECLcmgJXvXoJLFRiWRxODAUaUDn8kHn1o6hZv3mrBFiujUfezrNuAFFCbuYq67HVV1JGfPvf0z_Pyka7AqCyR6ig2ZKRd_8MDyJZfaQ5uLMMa7ac0R-CYG8nLulxmtM5BZFrhgHINxOCTo7btqHZBA1yFcSfXpnxjj2eZBnY40uiWmeUjdg",
+          "duration": "0:14"
+        }
+      ]
     },
     {
       "post": "telegram/448",
       "channel": "telegram",
       "title": "Telegram News",
       "text": "AI Admins for Groups. Groups can now add AI bots as admins to process join requests with unique features like captcha support.\n\nJune Features\n1 • 2 • 3 • More",
-      "video": "https://cdn1.telesco.pe/file/a97abce758.mp4?token=AN7wYthZq1bZK-znWRSE9Rw2K7TV3sW_ot9ADmuS4CvoWxj73fwI4xif2yljAs1wlxQcfqszhORTuktbpHJzK1KrUARUiTVOL4Zmgk8YI5VdDzPS1f3UbNYSJPu-rgrpK5Z17-SZ7F0dX5ytkQjJDMZ7XN6uVvOiyKr4SUtJU3giCGHU9jWnBuQdOoaBVMrmcsYR_ga6PdbRk8QNu2v73QoRr66xjVXHSHnfV7ejSuM7dVMw2Bvopdugv2SaRQ_T4-VfQBhBEzTmhYX9nFzpxlelsUcRVpvkCshTSpjug1mkBMBsSMNbWwmQtoA0S7CY8b4E-_rA1KBDgqtDdkp1Wg",
-      "poster": "https://cdn1.telesco.pe/file/Vit7gwv4vaD8coGLYnQPOPICJqn08DK8nQzhuIuSJwSvz9w9jwmWqcbTodJZOYyQW_o4raEeHtDsypTCtWBhIU8yu0wyhX3-Xwd3WnAU7jcfPt0p8MMHOBgCoQ_XjcQx4RWJWGnvT-qhr2_caLE0sWxAPQXwnxTV4TYSY_Eu1oVn43LnmEphI75LUbChpk0gP6xhIwKkYPOlx1luv557vyixnoqUVzmdO8APMnvIg2XwL925z10-2MJjnIK5bHSV1LF-TBe04pmhOXA-zDBUpgXwk3ZWKusykYDQzkv_Sv2DTehj7Oze2PmOX6AhTMGkUwdwiskweV8vMTBtxkrhVQ",
-      "duration": "0:11"
+      "media": [
+        {
+          "type": "video",
+          "src": "https://cdn1.telesco.pe/file/a97abce758.mp4?token=AN7wYthZq1bZK-znWRSE9Rw2K7TV3sW_ot9ADmuS4CvoWxj73fwI4xif2yljAs1wlxQcfqszhORTuktbpHJzK1KrUARUiTVOL4Zmgk8YI5VdDzPS1f3UbNYSJPu-rgrpK5Z17-SZ7F0dX5ytkQjJDMZ7XN6uVvOiyKr4SUtJU3giCGHU9jWnBuQdOoaBVMrmcsYR_ga6PdbRk8QNu2v73QoRr66xjVXHSHnfV7ejSuM7dVMw2Bvopdugv2SaRQ_T4-VfQBhBEzTmhYX9nFzpxlelsUcRVpvkCshTSpjug1mkBMBsSMNbWwmQtoA0S7CY8b4E-_rA1KBDgqtDdkp1Wg",
+          "poster": "https://cdn1.telesco.pe/file/Vit7gwv4vaD8coGLYnQPOPICJqn08DK8nQzhuIuSJwSvz9w9jwmWqcbTodJZOYyQW_o4raEeHtDsypTCtWBhIU8yu0wyhX3-Xwd3WnAU7jcfPt0p8MMHOBgCoQ_XjcQx4RWJWGnvT-qhr2_caLE0sWxAPQXwnxTV4TYSY_Eu1oVn43LnmEphI75LUbChpk0gP6xhIwKkYPOlx1luv557vyixnoqUVzmdO8APMnvIg2XwL925z10-2MJjnIK5bHSV1LF-TBe04pmhOXA-zDBUpgXwk3ZWKusykYDQzkv_Sv2DTehj7Oze2PmOX6AhTMGkUwdwiskweV8vMTBtxkrhVQ",
+          "duration": "0:11"
+        }
+      ]
     },
     {
       "post": "telegram/447",
       "channel": "telegram",
       "title": "Telegram News",
       "text": "Rich Text Formatting for Bots. Telegram bots and AI agents now have access to nearly 100 text formats – like headers, tables, math or code formatting and more.\n\nJune Features\n1 • 2 • 3 • More",
-      "video": "https://cdn1.telesco.pe/file/02d669b4f7.mp4?token=F800xHRGuaigAbqfNlmDecEfoTDDr4k7T34Ic_74IIQ6ucW8_v5th9mgvHYDcLYu2pBwAt-lE61U_e0AolrWytNzMU6Pujy4wXvCilLRRMnukmqM-6EyVl0B8m_8LDbHhl73-hr3czj_8fUkhFTC_tM6hrNhVZ5wFdRMpF8gQCRayUY7vhIWZ1Sj98L8Cey9n6XzM_re6Iqebx-OhcFg01JIui1-Zl_DeM57mtcAinIid2AucoKZeYhPdjHIH9glzrHcGV5INh_admoGd_2_UC10MSWe1K59jKWFWewn0xtSlKHEYbR6W2unL7x--LmLOsmxKEzezAkgmX8PS4Nq-w",
-      "poster": "https://cdn1.telesco.pe/file/oEIgeu7sSBpNPRUZrSCkt-sC5WFdBXZTiBFZeCG6CXhTvI8InKbEEzevHINDQCo90tls-L67-7UgHavWS9-tW9xdCy8K0xCqIYg_7SX6_4PkWm-3q5SE-ltRu8bZyahdrVP1kxL_CSnhjaExU5tHBpSzZPiaiO5Vk1aUiL6tYRaDdxzdtjwisos5ZK0hlS9k8G45IhAvfhlx2mmm8a_rsIYxHFfCptTpgLotVhuIEnrK_v58Bvn6VaFJH318p-3jaRkEUgryfprvMjv95kYwv9125BvkAdFF57DVGaSXIvtpwh4ipyRe0MkmqhS3aVFEAX3Yp5dAn3Z--1TsOU-chw",
-      "duration": "0:15"
+      "media": [
+        {
+          "type": "video",
+          "src": "https://cdn1.telesco.pe/file/02d669b4f7.mp4?token=F800xHRGuaigAbqfNlmDecEfoTDDr4k7T34Ic_74IIQ6ucW8_v5th9mgvHYDcLYu2pBwAt-lE61U_e0AolrWytNzMU6Pujy4wXvCilLRRMnukmqM-6EyVl0B8m_8LDbHhl73-hr3czj_8fUkhFTC_tM6hrNhVZ5wFdRMpF8gQCRayUY7vhIWZ1Sj98L8Cey9n6XzM_re6Iqebx-OhcFg01JIui1-Zl_DeM57mtcAinIid2AucoKZeYhPdjHIH9glzrHcGV5INh_admoGd_2_UC10MSWe1K59jKWFWewn0xtSlKHEYbR6W2unL7x--LmLOsmxKEzezAkgmX8PS4Nq-w",
+          "poster": "https://cdn1.telesco.pe/file/oEIgeu7sSBpNPRUZrSCkt-sC5WFdBXZTiBFZeCG6CXhTvI8InKbEEzevHINDQCo90tls-L67-7UgHavWS9-tW9xdCy8K0xCqIYg_7SX6_4PkWm-3q5SE-ltRu8bZyahdrVP1kxL_CSnhjaExU5tHBpSzZPiaiO5Vk1aUiL6tYRaDdxzdtjwisos5ZK0hlS9k8G45IhAvfhlx2mmm8a_rsIYxHFfCptTpgLotVhuIEnrK_v58Bvn6VaFJH318p-3jaRkEUgryfprvMjv95kYwv9125BvkAdFF57DVGaSXIvtpwh4ipyRe0MkmqhS3aVFEAX3Yp5dAn3Z--1TsOU-chw",
+          "duration": "0:15"
+        }
+      ]
     },
     {
       "post": "telegram/446",
       "channel": "telegram",
       "title": "Telegram News",
       "text": "Watch Apps. Telegram is now available on Apple and Android smartwatches.\n\nSend messages, manage your chats and more without your phone nearby.\n\nJune Features\n1 • 2 • 3 • More",
-      "video": "https://cdn1.telesco.pe/file/c71750f6fa.mp4?token=gOLy7DOywcojZ_5F4lIU9uaykXZ5DmFygjqpxqpvNolK8NUKnPc0bsIjsKh5zoeQcCrCZzARDzrOHhB0Vj8rL3ZDbbEUd1dtggHAL9Zl9A8cQHAIiRPl50RCVpTyqZdAwbHC245ftV_xigyBm4e0fLBC6VKrkX7yPA-uvfFa0voSktXhnkuFmzmY9C1p1I6N8DMPalv4jKHzqofSIz-VgTsu-OwvD2wzVF1o48fE7_PdiMhhq1uMA-lDKDUD_Y3nDcmys0OROEs9vC6HW9QbMpD1zuBVZh7E9QJOJXR_Hranavi_-F-SgcmlJzlzTBdTLGkp4w2rwChWTd16kfVXIw",
-      "poster": "https://cdn1.telesco.pe/file/ROzrhN7_pLPc3wW5DfprWgJWxu-PzROksa9K5fHRNwl2gHlvRZeFfdmd0k7NMsC4drEJ0JX25pis9ZfgUaiDzMUE8CpXH7-VHCyx7-r1zImRvRMTAoyUk0Qsxmvp00bZbeTDebGUUgRUz9QS-NUtNsHhRwnSV0CPKLk0e4636rl9p4RFs_oD7xFq2YWuYFVgrDZlkAdg43r32fG-nTjDcGbmIqcA9HW-ZtrRc4izRV24XN2SbMxg-WvsA-hszKDmFhlEXzOWLCaIgwHA-IKJhDiQldoARBFOyTqjVOEZYcaFWnfRPajGHT6hUeCNkGZ3JPMTdOJ94rrQSsJE8ZzGtA",
-      "duration": "0:13"
+      "media": [
+        {
+          "type": "video",
+          "src": "https://cdn1.telesco.pe/file/c71750f6fa.mp4?token=gOLy7DOywcojZ_5F4lIU9uaykXZ5DmFygjqpxqpvNolK8NUKnPc0bsIjsKh5zoeQcCrCZzARDzrOHhB0Vj8rL3ZDbbEUd1dtggHAL9Zl9A8cQHAIiRPl50RCVpTyqZdAwbHC245ftV_xigyBm4e0fLBC6VKrkX7yPA-uvfFa0voSktXhnkuFmzmY9C1p1I6N8DMPalv4jKHzqofSIz-VgTsu-OwvD2wzVF1o48fE7_PdiMhhq1uMA-lDKDUD_Y3nDcmys0OROEs9vC6HW9QbMpD1zuBVZh7E9QJOJXR_Hranavi_-F-SgcmlJzlzTBdTLGkp4w2rwChWTd16kfVXIw",
+          "poster": "https://cdn1.telesco.pe/file/ROzrhN7_pLPc3wW5DfprWgJWxu-PzROksa9K5fHRNwl2gHlvRZeFfdmd0k7NMsC4drEJ0JX25pis9ZfgUaiDzMUE8CpXH7-VHCyx7-r1zImRvRMTAoyUk0Qsxmvp00bZbeTDebGUUgRUz9QS-NUtNsHhRwnSV0CPKLk0e4636rl9p4RFs_oD7xFq2YWuYFVgrDZlkAdg43r32fG-nTjDcGbmIqcA9HW-ZtrRc4izRV24XN2SbMxg-WvsA-hszKDmFhlEXzOWLCaIgwHA-IKJhDiQldoARBFOyTqjVOEZYcaFWnfRPajGHT6hUeCNkGZ3JPMTdOJ94rrQSsJE8ZzGtA",
+          "duration": "0:13"
+        }
+      ]
     },
     {
       "post": "telegram/444",
       "channel": "telegram",
       "title": "Telegram News",
       "text": "Expanded Emoji and Sticker Search. Over 100 million emoji and stickers can now be found via the search function in the sticker panel.\n\nMay Features\n1 • 2 • 3 • 4 • 5 • More",
-      "video": "https://cdn1.telesco.pe/file/0273105fd2.mp4?token=emzAH0XqttDw_BpXJIKI61zgr9dijVDoZfguW568RoDJYEmR93Kx5_WgbNfhzscek9bvvDGiZ2q_tihjlkRKzRNvLeV5a0xSuLF1DuBOht0WhiEAEebHOMsqIGPW3EhNc1V9RA5WxVPoj4yMoOwXtA1Tkp2K0eZk5NrK525rL2eb--C6wIpR5zjl3vw9tT9c5ClSLHRAfO2Qemjwm9whW-GjB_0O4Gn5f1XWxYxavBmBkOqqnO9GaxQR9BJijQQ6aiGOlX5xcnongSAo7IypJmm41yGmi8huO_KJ_cgNakaGr6xpwYcxEpiPuLGzy_2BhJyz8atMkAdEs2zowY8Bxg",
-      "poster": "https://cdn1.telesco.pe/file/Iwc4gpuzrxnyKaa4zgje2AChzinsMWLztcdLeRBb6O0bfw_x9_BzihhaNnvppiE00tMdUIJhvov3erRPQCpE91zRU-w2Ue4kmwz-_JI64YObV6Uz3uZqk3w3CD5JCauwONHErxXDRmOKOiV-K7cltkGHYZ7m4nAdbFPsctDiARC9WGfjhHYMOrEc50RUPf_kZwaH4beXzs5CMQH-D2yYbEpnmZ5Usv0kctkW2Cv_PjyATWfq25bnBldj9FT-okWi5Cb7OuPSacwOJssQA-BCa00vQgMlVWx5LbKY1ft9_qbOQ-39dF-4FjozntbRb1lWQBhwxiUJKSmhgbYdYirnXg",
-      "duration": "0:14"
+      "media": [
+        {
+          "type": "video",
+          "src": "https://cdn1.telesco.pe/file/0273105fd2.mp4?token=emzAH0XqttDw_BpXJIKI61zgr9dijVDoZfguW568RoDJYEmR93Kx5_WgbNfhzscek9bvvDGiZ2q_tihjlkRKzRNvLeV5a0xSuLF1DuBOht0WhiEAEebHOMsqIGPW3EhNc1V9RA5WxVPoj4yMoOwXtA1Tkp2K0eZk5NrK525rL2eb--C6wIpR5zjl3vw9tT9c5ClSLHRAfO2Qemjwm9whW-GjB_0O4Gn5f1XWxYxavBmBkOqqnO9GaxQR9BJijQQ6aiGOlX5xcnongSAo7IypJmm41yGmi8huO_KJ_cgNakaGr6xpwYcxEpiPuLGzy_2BhJyz8atMkAdEs2zowY8Bxg",
+          "poster": "https://cdn1.telesco.pe/file/Iwc4gpuzrxnyKaa4zgje2AChzinsMWLztcdLeRBb6O0bfw_x9_BzihhaNnvppiE00tMdUIJhvov3erRPQCpE91zRU-w2Ue4kmwz-_JI64YObV6Uz3uZqk3w3CD5JCauwONHErxXDRmOKOiV-K7cltkGHYZ7m4nAdbFPsctDiARC9WGfjhHYMOrEc50RUPf_kZwaH4beXzs5CMQH-D2yYbEpnmZ5Usv0kctkW2Cv_PjyATWfq25bnBldj9FT-okWi5Cb7OuPSacwOJssQA-BCa00vQgMlVWx5LbKY1ft9_qbOQ-39dF-4FjozntbRb1lWQBhwxiUJKSmhgbYdYirnXg",
+          "duration": "0:14"
+        }
+      ]
     }
   ]
 }

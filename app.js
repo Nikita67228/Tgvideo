@@ -75,7 +75,11 @@
       const res = await fetch("feed.json", { cache: "no-cache" });
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
-      feedItems = Array.isArray(data.items) ? data.items : [];
+      feedItems = (Array.isArray(data.items) ? data.items : [])
+        .map((it) => (it.media || !it.video ? it : Object.assign({}, it, {
+          media: [{ type: "video", src: it.video, poster: it.poster || "" }], // старый формат feed.json
+        })))
+        .filter((it) => Array.isArray(it.media) && it.media.length);
     } catch (e) {
       feedItems = [];
     }
@@ -170,29 +174,51 @@
     soundBtn.setAttribute("aria-label", muted ? "Включить звук" : "Выключить звук");
   }
 
-  // Видео на экране: переносим плеер в эту новость и сразу запускаем
-  function showVideo(slide, item) {
-    const holder = slide.querySelector(".video-holder");
+  function stopPlayer() {
+    player.pause();
+    if (player.parentNode) player.remove();
+  }
+
+  // Новость на экране: если сейчас открыто видео, переносим в него плеер и сразу запускаем.
+  // Если фото, плеер прячем.
+  function showMedia(slide, item) {
+    const mi = Number(slide.dataset.mi || 0);
+    const media = item.media[mi];
+    slide.classList.toggle("photo", media.type === "photo");
+    if (media.type !== "video") {
+      stopPlayer();
+      slide.classList.remove("loading", "paused");
+      return;
+    }
+    const holder = slide.querySelectorAll(".video-holder")[mi];
     if (player.parentNode !== holder) holder.append(player);
-    if (player.dataset.post !== item.post) {
-      player.dataset.post = item.post;
-      player.poster = item.poster || "";
-      player.src = item.video;
+    const key = item.post + "#" + mi;
+    if (player.dataset.post !== key) {
+      player.dataset.post = key;
+      player.poster = media.poster || "";
+      player.src = media.src;
       slide.classList.add("loading");
+      const bar = slide.querySelector(".progress-bar");
+      if (bar) bar.style.width = "0";
     }
     play();
   }
 
-  // Заранее подгружаем обложку и начало следующего видео, чтобы старт был мгновенным
+  // Заранее подгружаем следующую новость, чтобы старт был мгновенным
   const preloader = document.createElement("video");
   preloader.muted = true;
   preloader.preload = "auto";
   function preloadNext() {
     const next = items[current + 1];
-    if (next && !next.embedOnly && preloader.dataset.post !== next.post) {
+    if (!next || next.embedOnly) return;
+    next.media.forEach((m) => {
+      if (m.type === "photo") new Image().src = m.src;
+      else if (m.poster) new Image().src = m.poster;
+    });
+    const first = next.media[0];
+    if (first.type === "video" && preloader.dataset.post !== next.post) {
       preloader.dataset.post = next.post;
-      preloader.src = next.video;
-      if (next.poster) new Image().src = next.poster;
+      preloader.src = first.src;
     }
   }
 
@@ -215,8 +241,21 @@
     info.append(head);
     if (item.text) {
       const text = el("p", "text", item.text);
-      text.addEventListener("click", () => text.classList.toggle("expanded"));
       info.append(text);
+      // Длинная подпись: показываем начало, по нажатию раскрываем целиком
+      const lines = item.text.split("\n").length;
+      if (item.text.length > 110 || lines > 3) {
+        const more = el("button", "more", "ещё");
+        more.type = "button";
+        const toggle = () => {
+          const open = text.classList.toggle("expanded");
+          info.classList.toggle("expanded", open);
+          more.textContent = open ? "свернуть" : "ещё";
+        };
+        more.addEventListener("click", toggle);
+        text.addEventListener("click", toggle);
+        info.append(more);
+      }
     }
     return info;
   }
@@ -232,21 +271,46 @@
       return slide;
     }
 
+    const cssUrl = (u) => "url(" + JSON.stringify(u) + ")";
+    const picture = (m) => (m.type === "photo" ? m.src : m.poster);
+    slide.dataset.mi = "0";
+
+    // Размытый фон по первой картинке поста
     const bg = el("div", "bg");
-    const holder = el("div", "video-holder");
-    if (item.poster) {
-      const url = "url(" + JSON.stringify(item.poster) + ")";
-      bg.style.backgroundImage = url;
-      holder.style.backgroundImage = url; // обложка, пока плеер не приехал
-    }
-    holder.addEventListener("click", (e) => {
-      if (e.target === holder && index === current) play();
+    if (picture(item.media[0])) bg.style.backgroundImage = cssUrl(picture(item.media[0]));
+
+    // Все фото и видео поста; если их несколько, они листаются вбок
+    const track = el("div", "media-track");
+    item.media.forEach((m) => {
+      const page = el("div", "media-page");
+      const holder = el("div", "video-holder"); // фото или обложка видео, пока не приехал плеер
+      if (picture(m)) holder.style.backgroundImage = cssUrl(picture(m));
+      holder.addEventListener("click", (e) => {
+        if (e.target === holder && index === current && m.type === "video") play();
+      });
+      page.append(holder);
+      track.append(page);
     });
+
+    slide.append(bg, track);
+
+    if (item.media.length > 1) {
+      const dots = el("div", "dots");
+      item.media.forEach((_, i) => dots.append(el("span", i === 0 ? "dot active" : "dot")));
+      slide.append(dots);
+      track.addEventListener("scroll", () => {
+        const mi = Math.round(track.scrollLeft / track.clientWidth);
+        if (String(mi) === slide.dataset.mi || !item.media[mi]) return;
+        slide.dataset.mi = String(mi);
+        dots.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === mi));
+        if (index === current) showMedia(slide, item);
+      }, { passive: true });
+    }
 
     const progress = el("div", "progress");
     progress.append(el("div", "progress-bar"));
 
-    slide.append(bg, holder, el("div", "play-icon", "▶"), el("div", "spinner"), createInfo(item), progress);
+    slide.append(el("div", "play-icon", "▶"), el("div", "spinner"), createInfo(item), progress);
     if (index === 0) slide.append(el("div", "sound-hint", "Коснитесь экрана, чтобы включить звук"));
     return slide;
   }
@@ -279,12 +343,8 @@
     });
     const item = items[current];
     const slide = currentSlide();
-    if (item && slide && !item.embedOnly) {
-      showVideo(slide, item);
-    } else {
-      player.pause();
-      if (player.parentNode) player.remove();
-    }
+    if (item && slide && !item.embedOnly) showMedia(slide, item);
+    else stopPlayer();
     preloadNext();
   }
 

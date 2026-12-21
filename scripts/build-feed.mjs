@@ -93,11 +93,13 @@ function parseEmbed(post, html) {
   if (media.some((x) => !x.src)) return { skip: "видео слишком большое для встраивания" };
   const owner = html.match(/class="tgme_widget_message_owner_name"[^>]*>(?:<span[^>]*>)?([^<]+)/);
   const text = innerOf(html, "tgme_widget_message_text");
+  const avatar = html.match(/tgme_widget_message_user_photo[^"]*"(?:[^>]*data-content="([^"]*)")?[^>]*>\s*(?:<img src="([^"]+)")?/);
   return {
     post,
     channel: post.split("/")[0],
     title: owner ? decodeEntities(owner[1]).trim() : post.split("/")[0],
     text: text ? htmlToText(text) : "",
+    avatar: avatar && avatar[2] ? decodeEntities(avatar[2]) : "",
     media,
   };
 }

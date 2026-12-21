@@ -1,12 +1,10 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "tgvideo.customPosts";
   const POST_RE = /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z0-9_]{4,32})\/(\d+)/i;
   const LOAD_RADIUS = 1; // сколько соседних встроенных постов держать загруженными
 
   const feed = document.getElementById("feed");
-  const soundBtn = document.getElementById("sound");
 
   let tg = null; // появится, когда загрузится скрипт Telegram
   let slides = [];
@@ -55,19 +53,6 @@
     return m ? m[1] + "/" + m[2] : null;
   }
 
-  function loadCustom() {
-    try {
-      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      return Array.isArray(list) ? list.map(normalize).filter(Boolean) : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveCustom(list) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  }
-
   // feed.json собирает скрипт scripts/build-feed.mjs: в нём прямые ссылки на видео
   let feedItems = [];
   async function loadFeed() {
@@ -89,7 +74,7 @@
   function allItems() {
     const byPost = new Map(feedItems.map((it) => [it.post, it]));
     const base = (window.FEED_POSTS || []).map(normalize).filter(Boolean);
-    const order = loadCustom().concat(base, feedItems.map((it) => it.post));
+    const order = base.concat(feedItems.map((it) => it.post));
     const seen = new Set();
     return order
       .filter((p) => !seen.has(p) && seen.add(p))
@@ -170,8 +155,7 @@
     muted = value;
     player.muted = muted;
     document.body.classList.toggle("sound-on", !muted);
-    soundBtn.textContent = muted ? "🔇" : "🔊";
-    soundBtn.setAttribute("aria-label", muted ? "Включить звук" : "Выключить звук");
+    document.querySelectorAll(".sound-btn").forEach(updateSoundButton);
   }
 
   function stopPlayer() {
@@ -230,15 +214,66 @@
     return node;
   }
 
+  // Иконки рисунками, а не эмодзи: одинаково выглядят на iPhone и Android
+  const ICONS = {
+    soundOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l8 7-8 7v-4.2c-5 0-8.2 1.4-10 5.2.6-5.6 3.6-10.2 10-11V5z" fill="currentColor"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  };
+
+  function updateSoundButton(btn) {
+    btn.innerHTML = muted ? ICONS.soundOff : ICONS.soundOn;
+    btn.setAttribute("aria-label", muted ? "Включить звук" : "Выключить звук");
+  }
+
+  // Столбик кнопок справа, как в TikTok: канал, звук, поделиться
+  function createActions(item) {
+    const actions = el("div", "actions");
+
+    const channel = el("button", "action avatar-btn");
+    channel.type = "button";
+    channel.setAttribute("aria-label", "Подписаться на " + (item.title || item.channel));
+    const avatar = el("span", "avatar", (item.title || item.channel).trim().charAt(0).toUpperCase());
+    if (item.avatar) {
+      const img = el("img");
+      img.src = item.avatar;
+      img.alt = "";
+      img.addEventListener("error", () => img.remove());
+      avatar.append(img);
+    }
+    const badge = el("span", "avatar-plus");
+    badge.innerHTML = ICONS.plus;
+    channel.append(avatar, badge);
+    channel.addEventListener("click", () => openLink("https://t.me/" + item.channel));
+    actions.append(channel);
+
+    if (!item.embedOnly) {
+      const sound = el("button", "action icon-action sound-btn");
+      sound.type = "button";
+      updateSoundButton(sound);
+      sound.addEventListener("click", () => {
+        setMuted(!muted);
+        if (player.parentNode) play();
+      });
+      actions.append(sound);
+    }
+
+    const share = el("button", "action icon-action");
+    share.type = "button";
+    share.setAttribute("aria-label", "Поделиться");
+    share.innerHTML = ICONS.share;
+    share.addEventListener("click", () => {
+      const url = "https://t.me/" + item.post;
+      openLink("https://t.me/share/url?url=" + encodeURIComponent(url));
+    });
+    actions.append(share);
+    return actions;
+  }
+
   function createInfo(item) {
     const info = el("div", "info");
-    const head = el("div", "info-head");
-    const name = el("span", "channel", item.title || "@" + item.channel);
-    const subscribe = el("button", "btn", "Подписаться");
-    subscribe.type = "button";
-    subscribe.addEventListener("click", () => openLink("https://t.me/" + item.channel));
-    head.append(name, subscribe);
-    info.append(head);
+    info.append(el("div", "channel", item.title || "@" + item.channel));
     if (item.text) {
       const text = el("p", "text", item.text);
       info.append(text);
@@ -250,6 +285,9 @@
         const toggle = () => {
           const open = text.classList.toggle("expanded");
           info.classList.toggle("expanded", open);
+          // Видео под текстом затемняется, чтобы текст читался
+          const slide = info.closest(".slide");
+          if (slide) slide.classList.toggle("caption-open", open);
           more.textContent = open ? "свернуть" : "ещё";
         };
         more.addEventListener("click", toggle);
@@ -267,7 +305,7 @@
 
     if (item.embedOnly) {
       slide.classList.add("embed");
-      slide.append(el("div", "frame-wrap"), createInfo(item));
+      slide.append(el("div", "frame-wrap"), createInfo(item), createActions(item));
       return slide;
     }
 
@@ -310,7 +348,14 @@
     const progress = el("div", "progress");
     progress.append(el("div", "progress-bar"));
 
-    slide.append(el("div", "play-icon", "▶"), el("div", "spinner"), createInfo(item), progress);
+    // Затемнение под раскрытым текстом; нажатие по нему сворачивает текст
+    const backdrop = el("div", "caption-backdrop");
+    backdrop.addEventListener("click", () => {
+      const more = slide.querySelector(".more");
+      if (more) more.click();
+    });
+
+    slide.append(el("div", "play-icon", "▶"), el("div", "spinner"), backdrop, createInfo(item), createActions(item), progress);
     if (index === 0) slide.append(el("div", "sound-hint", "Коснитесь экрана, чтобы включить звук"));
     return slide;
   }
@@ -388,7 +433,6 @@
   }
 
   document.addEventListener("keydown", (e) => {
-    if (document.getElementById("add-dialog").open) return;
     if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); go(1); }
     if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); go(-1); }
   });
@@ -396,7 +440,7 @@
   // Первое касание в любом месте экрана включает звук, и дальше все видео
   // при перелистывании сразу играют со звуком.
   function unmuteOnFirstTouch(e) {
-    if (e.target === soundBtn) return; // кнопка звука сама разберётся
+    if (e.target.closest && e.target.closest(".sound-btn")) return; // кнопка звука сама разберётся
     document.removeEventListener("pointerup", unmuteOnFirstTouch, true);
     document.removeEventListener("keydown", unmuteOnFirstTouch, true);
     if (!muted) return;
@@ -409,12 +453,6 @@
   }
   document.addEventListener("pointerup", unmuteOnFirstTouch, true);
   document.addEventListener("keydown", unmuteOnFirstTouch, true);
-
-  soundBtn.addEventListener("click", () => {
-    document.removeEventListener("pointerup", unmuteOnFirstTouch, true);
-    setMuted(!muted);
-    if (player.parentNode) play();
-  });
 
   // Видео на паузу, когда приложение свернули
   document.addEventListener("visibilitychange", () => {
@@ -436,39 +474,6 @@
     document.querySelectorAll(".frame-wrap iframe").forEach((iframe) => {
       if (iframe.contentWindow === e.source) iframe.style.height = Math.ceil(data.height) + "px";
     });
-  });
-
-  // --- Добавление постов ---
-  const dialog = document.getElementById("add-dialog");
-  const input = document.getElementById("add-input");
-  const error = document.getElementById("add-error");
-
-  document.getElementById("add").addEventListener("click", () => {
-    input.value = "";
-    error.hidden = true;
-    dialog.showModal();
-    input.focus();
-  });
-  document.getElementById("add-cancel").addEventListener("click", () => dialog.close());
-
-  document.getElementById("add-form").addEventListener("submit", (e) => {
-    const post = normalize(input.value);
-    if (!post) {
-      e.preventDefault();
-      error.textContent = "Не похоже на ссылку на пост. Нужна ссылка вида https://t.me/channel/123";
-      error.hidden = false;
-      return;
-    }
-    const custom = loadCustom().filter((p) => p !== post);
-    custom.unshift(post);
-    saveCustom(custom);
-    render();
-  });
-
-  document.getElementById("reset-custom").addEventListener("click", () => {
-    saveCustom([]);
-    dialog.close();
-    render();
   });
 
   // --- Старт ---
